@@ -45,24 +45,89 @@
 
 /* ---- The buyer's checklist (Checklist.tsx) ----------------------------- */
 
-/* The progress bar: ring, count, reset. It stays in view (under the menu)
-   while the visitor works down the list. */
-.co-res-prog {
+/* The progress bar: ring, count, reset.
+
+   Where it sits: directly under the section heading, in the page flow, so
+   it takes up its own space above the first row (nothing is drawn over
+   the list while the page is at rest). The heading row's own bottom margin
+   (--co-gap-heading) is the space above it; the space below it is the same
+   14px that separates the rows.
+
+   While the checklist is on screen it sticks (position: sticky, on the
+   .co-res-pin wrapper) just below the site menu, and the rows scroll UNDER
+   it. So that no row text ever shows through it, the bar is fully opaque
+   (solid white, no blur or see-through glass) with a soft shadow along its
+   edge.
+
+   --co-res-pin is where it sticks: the menu's visible bottom edge plus a
+   small gap. The menu (chrome/Nav.tsx) slides away on the way down and
+   comes back on the way up; while it is away (data-co-hide on .co-nav) the
+   bar moves up to the top of the window instead, and while the menu is
+   back it sits below it again, never under it. The move is a transition on
+   `top` with the menu's own duration and easing (see "Movement"), so the
+   two travel together and nothing jumps. `top` only has an effect while
+   the bar is actually stuck, so the bar never moves away from the heading
+   while it is still in its place in the flow.
+
+   --co-res-reach is how far the stuck bar's white backing reaches up
+   above the bar (see "While stuck" below): to 8px under the menu's bottom
+   edge while the menu shows, and past the top of the window while it is
+   away. */
+.co-res-check {
+  /* The menu's visible bottom is 64px on wide screens (measured). */
+  --co-res-pin: 84px;
+  --co-res-reach: 28px;
+}
+html.co:has(.co-nav[data-co-hide]) .co-res-check {
+  --co-res-pin: 12px;
+  --co-res-reach: 40px;
+}
+.co-res-pin {
   position: sticky;
-  top: 84px;
+  top: var(--co-res-pin);
   z-index: 2;
+  margin-bottom: 14px;
+  /* Lets the bar ask "am I stuck?" (@container scroll-state below). */
+  container-type: scroll-state;
+}
+.co-res-prog {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
-  padding: 10px 12px 10px 10px;
+  padding: 8px 12px 8px 8px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow: 0 0 0 1px #fff inset, 0 0 0 1px var(--co-line), 0 16px 34px -24px rgba(23, 45, 160, 0.5);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--co-line), 0 14px 26px -16px rgba(23, 45, 160, 0.42);
 }
+/* While stuck: the strip between the menu and the bar would otherwise show
+   thin slices of the rows passing under both. A solid white backing fills
+   it, from just under the menu down to the bar, so the menu and the bar
+   read as one white sheet with a rounded, softly shadowed bottom edge, and
+   no row text is ever visible above the bar. (In a browser without
+   scroll-state queries the bar is simply opaque, as at rest.) */
+@container scroll-state(stuck: top) {
+  .co-res-prog {
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 1px 0 var(--co-line), 0 14px 26px -16px rgba(23, 45, 160, 0.42);
+  }
+  .co-res-prog::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 50%;
+    top: calc(var(--co-res-reach) * -1);
+    background: #fff;
+    pointer-events: none;
+  }
+}
+/* The ring is drawn at 64px and shown at 52px, so the bar stays compact. */
 .co-res-ring {
   flex: none;
+  width: 52px;
+  height: 52px;
   rotate: -90deg;
 }
 .co-res-ring circle {
@@ -113,12 +178,13 @@
 .co-res-check[data-all] .co-res-pips i {
   background: #2bb985;
 }
-/* The number keeps the width of two digits, so the text never shifts. */
+/* The number keeps the width of two digits (min-width), so the text beside
+   it never shifts while it counts. No tabular figures: in Mona Sans those
+   are monospaced with a slashed zero; these are the display figures. */
 .co-res-roll {
   display: inline-block;
   min-width: 2ch;
   text-align: right;
-  font-variant-numeric: tabular-nums;
   font-stretch: 115%;
   font-size: 24px;
   font-weight: 750;
@@ -136,11 +202,15 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 20px;
 }
-/* One step: a surface with a light under the mouse (Spotlight). */
+/* One step: a surface with a light under the mouse (Spotlight).
+   Three columns: the checkbox, the step number (wide enough for the widest
+   two-digit number at the --co-fs-num-sm size, so every title starts at the
+   same x), and the text. The 20px column gap keeps clear air between the
+   number and the title (owner's item 27). */
 .co-res-step {
   display: grid;
-  grid-template-columns: 30px 52px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 30px calc(var(--co-fs-num-sm) * 1.5) minmax(0, 1fr);
+  gap: 14px 20px;
   height: 100%;
   padding: 20px 20px 20px 18px;
   border-radius: 20px;
@@ -163,11 +233,13 @@
   height: 28px;
   margin-top: 2px;
 }
+/* The input reaches 8px past the 28px box on every side, so the tap area
+   is 44px square while the drawn box stays 28px. */
 .co-res-cb {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -208,15 +280,12 @@
   outline: 2px solid var(--co-cobalt);
   outline-offset: 3px;
 }
-/* The step number, in the thin cobalt figures the home page uses. */
+/* The step number. Its look comes from the shared `.co-num .co-num-sm`
+   classes (Checklist.tsx): the thin cobalt display figures used across the
+   site, 36px on desktop and 28px on a phone. No tabular figures (those are
+   the monospaced, slashed-zero design). Only the colour change and the
+   hover nudge are set here. */
 .co-res-n {
-  font-stretch: 125%;
-  font-weight: 250;
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--co-cobalt);
-  font-variant-numeric: tabular-nums;
   transition: color 0.3s ease-out, translate 0.45s var(--co-spring);
 }
 .co-res-step[data-done] .co-res-n {
@@ -225,11 +294,14 @@
 .co-res-step-text {
   min-width: 0;
 }
+/* The step title: the one card title style (.co-card-title values). */
 .co-res-steps h3 {
-  margin: 2px 0 6px;
-  font-weight: 650;
-  font-size: 18px;
-  line-height: 1.3;
+  margin: 4px 0 8px;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 .co-res-steps h3 label {
   cursor: pointer;
@@ -249,7 +321,7 @@
 .co-res-steps p {
   margin: 0;
   max-width: 56ch;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 
@@ -318,6 +390,7 @@
   gap: 6px;
 }
 .co-res-chip {
+  position: relative;
   min-width: 38px;
   height: 38px;
   padding: 0 11px;
@@ -340,6 +413,26 @@
 .co-res-chip:active {
   scale: 0.94;
 }
+/* Tap targets: the chips (38px), "More" and the related-term buttons look
+   small, but an invisible layer reaches past each one so the area a finger
+   or mouse can hit is at least 44px tall. */
+.co-res-chip::before,
+.co-res-more::before,
+.co-res-rel-b::before,
+.co-res-copy::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+.co-res-more::before {
+  inset: -9px -4px;
+}
+.co-res-rel-b::before {
+  inset: -6px 0;
+}
+.co-res-copy::before {
+  inset: -12px -4px;
+}
 .co-res-chip[aria-pressed="true"] {
   color: #fff;
   background: var(--co-navy);
@@ -357,7 +450,6 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--co-mute);
-  font-variant-numeric: tabular-nums;
 }
 
 .co-res-terms {
@@ -378,10 +470,22 @@
 .co-res-terms > li[data-open] {
   grid-column: 1 / -1;
 }
+/* Equal heights in a row (owner's item 28). The grid already stretches
+   both items of a row to the taller one; the Tilt wrapper between the item
+   and the card passes that height on, so both cards fill it. The card is a
+   column, and "More" is pushed to its bottom (margin-top: auto), so the
+   two buttons of a row line up too. An open card spans the whole row and
+   is simply as tall as its content. */
+.co-res-terms > li > .co-tilt {
+  height: 100%;
+}
 .co-res-term {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   height: 100%;
-  padding: 22px 24px 18px;
+  padding: var(--co-pad-card);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.55);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95) inset, 0 0 0 1px var(--co-line), 0 18px 40px -32px rgba(23, 45, 160, 0.45);
@@ -407,12 +511,14 @@
   outline-offset: 4px;
   border-radius: 4px;
 }
+/* The term: the one card title style (.co-card-title values). */
 .co-res-term dfn {
   display: inline-block;
   font-style: normal;
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
   letter-spacing: -0.02em;
   transition: color 0.3s ease-out, translate 0.45s var(--co-spring);
 }
@@ -426,10 +532,11 @@
   font-size: 14px;
   color: var(--co-mute);
 }
+/* 12px under the definition is the least space above "More". */
 .co-res-def {
-  margin: 10px 0 0;
+  margin: 10px 0 12px;
   max-width: 62ch;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 /* A search match: a soft cobalt marker that sweeps in. */
@@ -441,10 +548,12 @@
 }
 /* "More": a small text button with a plus that turns into a minus. */
 .co-res-more {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  /* Pushed to the bottom of the card (see .co-res-term). */
+  margin-top: auto;
   padding: 4px 2px;
   border: 0;
   border-radius: 8px;
@@ -493,6 +602,8 @@
   opacity: 0;
 }
 .co-res-panel {
+  /* Full card width inside the column card (its top rule spans the card). */
+  align-self: stretch;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -515,6 +626,7 @@
   color: var(--co-mute);
 }
 .co-res-rel-b {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -541,6 +653,7 @@
   translate: 3px 0;
 }
 .co-res-copy {
+  position: relative;
   padding: 2px 0;
   border: 0;
   background: none;
@@ -574,13 +687,20 @@
   padding-top: 20px;
   border-top: 1px solid var(--co-line);
   max-width: 680px;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 
 /* ---- Movement ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The stuck progress bar travels with the menu as it hides and returns:
+     the same 0.45s and easing as `.co-nav` in pages.css. (With reduced
+     motion the menu never hides, so the bar never needs to move.) */
+  .co-res-pin,
+  .co-res-prog::before {
+    transition: top 0.45s var(--co-ease);
+  }
   /* Ticking: the box pops, the tick draws itself (above), the number
      nudges. */
   .co-res-cb:checked + .co-res-box {
@@ -675,10 +795,16 @@
 
 /* ---- Phones -------------------------------------------------------------- */
 
-@media (max-width: 880px) {
-  /* The phone menu is shorter. */
-  .co-res-prog {
-    top: 72px;
+@media (max-width: 600px) {
+  /* The phone menu is shorter (visible bottom 54px, measured; 64px down
+     to 601px wide): the bar sticks 18px below it. */
+  .co-res-check {
+    --co-res-pin: 72px;
+    --co-res-reach: 26px;
+  }
+  html.co:has(.co-nav[data-co-hide]) .co-res-check {
+    --co-res-pin: 10px;
+    --co-res-reach: 36px;
   }
 }
 @media (max-width: 760px) {
@@ -693,26 +819,19 @@
 @media (max-width: 600px) {
   .co-res-step {
     grid-template-columns: 28px minmax(0, 1fr);
-    gap: 12px;
+    gap: 10px 16px;
     padding: 16px;
   }
-  /* On a phone the number sits above the title. */
+  /* On a phone the number sits above the title (28px, from .co-num-sm). */
   .co-res-n {
     grid-column: 2;
     grid-row: 1;
-    font-size: 26px;
   }
   .co-res-step-text {
     grid-column: 2;
   }
   .co-res-tickbox {
     grid-row: 1 / span 2;
-  }
-  .co-res-term dfn {
-    font-size: 20px;
-  }
-  .co-res-term {
-    padding: 18px 18px 14px;
   }
   .co-res-search {
     max-width: none;
@@ -726,6 +845,10 @@
   }
   .co-res-prog {
     gap: 12px;
+  }
+  .co-res-ring {
+    width: 44px;
+    height: 44px;
   }
   .co-res-count {
     font-size: 15px;

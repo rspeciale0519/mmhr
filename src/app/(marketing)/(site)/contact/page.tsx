@@ -38,11 +38,12 @@ export default function ContactPage() {
 
       <section className="co-cg" style={{ paddingBottom: 80 }}>
         <div className="co-gl co-card">
-          <SectionHead title="Send us a note" />
+          {/* Headings of a card and a narrow column: the card title size. */}
+          <SectionHead size="card" title="Send us a note" />
           <ContactForm />
         </div>
         <aside>
-          <SectionHead title="What people contact us about" />
+          <SectionHead size="card" title="What people contact us about" />
           {REASONS.map((r) => (
             <article className="co-gl co-side-note" key={r.k}>
               <span className="co-lbl">{r.k}</span>

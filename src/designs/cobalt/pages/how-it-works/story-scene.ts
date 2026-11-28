@@ -223,11 +223,19 @@ export function sceneAt(progress: number): Scene {
 }
 
 /**
+ * How far into a step its picture counts as settled: every change in
+ * sceneAt ends by 0.6 into its step, so 0.8 is safely after. Used for the
+ * still pictures, and as the moment the scroll story shows when a step's
+ * text sits level with the top of the sticky stage (storyProgress below).
+ */
+export const SETTLE = 0.8;
+
+/**
  * The moment of the story used for a step's still picture: late in the
  * step, once its change has settled. `stepIndex` counts from 0.
  */
 export function stillProgress(stepIndex: number) {
-  return stepIndex + 0.8;
+  return stepIndex + SETTLE;
 }
 
 /** Which step (0 to 5) a story progress value falls in. */
@@ -235,43 +243,49 @@ export function activeStepAt(progress: number) {
   return Math.min(STEP_COUNT - 1, Math.max(0, Math.floor(progress)));
 }
 
+/** One step block's top and bottom edge, in pixels from the top of the window. */
+type StepBox = { top: number; bottom: number };
+
 /**
- * Reads the story progress from where the step texts are on screen.
+ * Reads the story progress (0 to 6) from where the step texts are on screen.
  *
- * `steps` holds each step block's top and bottom edge, in pixels from the
- * top of the window, in page order. `line` is a reading line across the
- * window (for example 45% of its height). Progress is the step the line is
- * in, plus how far through that step the line is. Above the first step it
- * is 0; below the last it is 6.
+ * `steps` holds each step block's edges, in page order. `anchor` is the
+ * line the step texts line up with: the top edge of the sticky stage, in
+ * pixels from the top of the window.
+ *
+ * The rule: when step N's top edge is exactly on the anchor, the progress
+ * is N + SETTLE, the step's settled picture. In between, the progress moves
+ * evenly with the scroll, one step per step height (a step ends where the
+ * next one begins, so a gap counts as part of the step above it). So:
+ * - scrolling by hand plays each step's change while that step's text
+ *   rises from about 70% of the way down the window up to the stage top
+ *   (the change starts once the text is SETTLE of the step above's height
+ *   below the anchor), and the picture never jumps;
+ * - before the first step reaches the anchor the progress counts down to
+ *   0 at the same pace; past the end it stops at 6.
  */
-export function progressFromSteps(steps: readonly { top: number; bottom: number }[], line: number) {
-  if (steps.length === 0 || line < steps[0].top) return 0;
-  for (let index = 0; index < steps.length; index += 1) {
-    const start = steps[index].top;
-    // A step ends where the next one begins, so gaps count as the step.
-    const end = index + 1 < steps.length ? steps[index + 1].top : steps[index].bottom;
-    if (line < end) return index + (line - start) / Math.max(1, end - start);
-  }
-  return steps.length;
+export function storyProgress(steps: readonly StepBox[], anchor: number) {
+  if (steps.length === 0) return 0;
+  // The last step whose top edge has reached the anchor (the first step
+  // while none has: the progress is then below SETTLE).
+  let index = 0;
+  while (index + 1 < steps.length && steps[index + 1].top <= anchor) index += 1;
+  const step = steps[index];
+  const end = index + 1 < steps.length ? steps[index + 1].top : step.bottom;
+  const place = index + (anchor - step.top) / Math.max(1, end - step.top);
+  return Math.min(steps.length, Math.max(0, place + SETTLE));
 }
 
 /**
- * Where inside a step the step rail's buttons land: 62% of the way through,
- * just after that step's change has finished playing (every change in
- * sceneAt ends by 0.6 into its step), so the picture is settled on arrival.
+ * The page scroll position (window.scrollY) that puts step `index`'s top
+ * edge exactly on the anchor (the sticky stage's top edge), the same way
+ * step 01 sits when the story first sticks. By storyProgress's rule, the
+ * picture there is that step's settled picture. `steps` and `anchor` are
+ * measured as for storyProgress; `scrollY` is the current scroll. The step
+ * rail scrolls the page here smoothly; it never takes over the wheel.
  */
-export const JUMP_POINT = 0.62;
-
-/**
- * The page scroll position (window.scrollY) that puts the reading line
- * JUMP_POINT of the way through step `index`. `steps` and `line` are
- * measured as for progressFromSteps; `scrollY` is the current scroll.
- * The step rail scrolls the page here smoothly; it never takes over the
- * wheel.
- */
-export function jumpTarget(steps: readonly { top: number; bottom: number }[], index: number, line: number, scrollY: number) {
+export function jumpTarget(steps: readonly StepBox[], index: number, anchor: number, scrollY: number) {
   const step = steps[index];
   if (!step) return scrollY;
-  const end = index + 1 < steps.length ? steps[index + 1].top : step.bottom;
-  return Math.max(0, scrollY + step.top + (end - step.top) * JUMP_POINT - line);
+  return Math.max(0, scrollY + step.top - anchor);
 }

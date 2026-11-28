@@ -34,6 +34,25 @@ function at(point: { x: number; y: number }) {
   return { left: `${((point.x / W) * 100).toFixed(2)}%`, top: `${((point.y / H) * 100).toFixed(2)}%` };
 }
 
+// How far (in drawing units) a provider must sit from the middle, left or
+// right, before its tag counts as being on that side. Closer than this, the
+// tag stays centred over its dot.
+const SIDE_GAP = W * 0.06;
+
+/**
+ * Which side of the middle a provider's dot is on: "start" (left), "end"
+ * (right) or "mid". On a phone the picture is small, so how-it-works.css
+ * uses this to let each side's tag reach outward, away from the middle,
+ * instead of centring it over the dot. Two contenders that sit close
+ * together, one each side of the middle, then no longer cover each other's
+ * tags. Wider pictures ignore it and keep every tag centred.
+ */
+function sideOf(point: { x: number }) {
+  if (point.x < CX - SIDE_GAP) return "start";
+  if (point.x > CX + SIDE_GAP) return "end";
+  return "mid";
+}
+
 // Cobalt palette values used inside the drawing. The stage is always navy,
 // whatever the page around it does.
 const DIM = "#5b74ff";
@@ -183,8 +202,13 @@ export function SceneStill({ progress, id }: { progress: number; id: string }) {
         return (
           <span
             className={provider.tag.on ? "co-stage-tag co-stage-tag-on co-hiw-tag co-hiw-ptag" : "co-stage-tag co-hiw-tag co-hiw-ptag"}
+            // The side of the middle the dot is on, and `--x`, the dot's
+            // distance from the left edge as a percent number (0 to 100).
+            // The phone CSS uses both to point the tag outward and keep it
+            // inside the picture (see .co-hiw-ptag in how-it-works.css).
+            data-side={sideOf(point)}
             key={provider.letter}
-            style={{ ...at(point), opacity: round(provider.tag.opacity) }}
+            style={{ ...at(point), opacity: round(provider.tag.opacity), ["--x" as string]: ((point.x / W) * 100).toFixed(2) }}
           >
             {provider.tag.name}
             <b>{provider.tag.note}</b>

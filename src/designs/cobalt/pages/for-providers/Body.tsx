@@ -182,9 +182,13 @@ export function ForProvidersBody() {
 
       <PageSection id="ranking" title="Rank is earned on fit" intro="Paying MMHR never changes where you rank.">
         <div className="co-fp-rules">
-          {/* Decorative depth: two soft glows that drift as the page scrolls. */}
-          <Parallax aria-hidden="true" className="co-fp-deco co-fp-deco-a" max={90} speed={0.25} />
-          <Parallax aria-hidden="true" className="co-fp-deco co-fp-deco-b" max={70} speed={-0.18} />
+          {/* Decorative depth: two soft glows that drift as the page scrolls.
+              They sit in a full-width clip box (.co-fp-bleed), so they may
+              reach the screen edge but never widen the page. */}
+          <div aria-hidden="true" className="co-fp-bleed">
+            <Parallax className="co-fp-deco co-fp-deco-a" max={90} speed={0.25} />
+            <Parallax className="co-fp-deco co-fp-deco-b" max={70} speed={-0.18} />
+          </div>
           {rankRules.map((rule, index) => (
             <Reveal index={index} key={rule.title} variant={ruleVariants[index]}>
               <Tilt className="co-fp-rule" innerClassName="co-fp-card co-fp-rule-in" max={6} spotlight>

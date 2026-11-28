@@ -324,7 +324,8 @@ button.co-brow {
   margin: 0;
   padding: 26px 0;
   color: var(--co-ink2);
-  font-size: 15px;
+  /* A full sentence, so the shared 16px short-sentence size. */
+  font-size: var(--co-fs-body-sm);
 }
 
 /* ---- Movement. Only for visitors who have not asked for less motion. ---- */

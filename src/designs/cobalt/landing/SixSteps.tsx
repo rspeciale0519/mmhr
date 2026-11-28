@@ -132,8 +132,11 @@ export function SixSteps({ steps }: { steps: readonly Step[] }) {
             <StepGlyph index={active} key={active} />
           </div>
           <div aria-live={touched ? "polite" : "off"} className="co-steps-text" id="six-steps-detail" key={active}>
+            {/* The digits use the site's display numerals inside a label
+                (.co-num-inline), not monospaced figures. */}
             <span className="co-steps-of">
-              Step {step.n} of {steps[last].n}
+              Step <span className="co-num co-num-inline">{step.n}</span> of{" "}
+              <span className="co-num co-num-inline">{steps[last].n}</span>
             </span>
             <p className="co-steps-title">{step.title}</p>
             <p className="co-steps-body">{step.body}</p>

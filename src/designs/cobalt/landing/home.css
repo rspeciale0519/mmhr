@@ -26,6 +26,22 @@
 .co-hero {
   isolation: isolate;
 }
+/* The four short facts above the headline are labels: one size, the
+   site's label size (13px). */
+.co-hero .co-hero-meta span {
+  font-size: var(--co-fs-label);
+}
+/* The demo card is about 860px tall and the text column beside it about
+   340px. Instead of leaving a tall empty area under the fee note, the text
+   column stays in view (sticky) while the visitor scrolls down the demo,
+   and comes to rest level with the demo's bottom edge. Two-column layouts
+   only: on phones the column sits above the demo. */
+@media (min-width: 601px) {
+  .co-hero .co-board-wrap > :first-child {
+    position: sticky;
+    top: var(--co-gap-heading);
+  }
+}
 /* The stage takes a drag sideways (to spin the field) but leaves vertical
    swipes to the page, so phones still scroll over it. */
 .co-home-stage .co-stage-gl {
@@ -41,7 +57,7 @@
   top: 12px;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   color: rgba(255, 255, 255, 0.72);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
   opacity: 0;
@@ -130,7 +146,7 @@
 
 /* ---- Four numbers under the hero ---------------------------------------- */
 .co-home-facts {
-  margin-top: 120px;
+  margin-top: var(--co-gap-section);
 }
 .co-home-facts ul {
   list-style: none;
@@ -141,29 +157,30 @@
   gap: 20px;
 }
 .co-home-fact {
-  padding: 24px 24px 26px;
+  padding: var(--co-pad-card);
   border-radius: 22px;
   min-width: 0;
 }
 .co-home-facts p {
   margin: 14px 0 0;
   max-width: 30ch;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 
 /* The rolling digit: a window one digit tall over a column of digits.
    --co-odo-steps (set in HomeFacts.tsx) is how many digits the column moves
-   to reach the value; at rest it already shows the value. */
+   to reach the value; at rest it already shows the value. The size and
+   letter spacing are the site's big display numerals (.co-num). */
 .co-odo {
   display: block;
   height: 1em;
   overflow: hidden;
   font-stretch: 125%;
   font-weight: 250;
-  font-size: 112px;
+  font-size: var(--co-fs-num);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   color: var(--co-cobalt);
   transform-origin: left bottom;
   transition: translate 0.5s var(--co-spring), scale 0.5s var(--co-spring), font-weight 0.4s var(--co-ease);
@@ -191,19 +208,20 @@
   gap: 24px 56px;
   align-items: start;
 }
+/* The section heading style (.co-section-title in styles.css). */
 .co-home-who-head h2 {
   font-stretch: 125%;
   font-weight: 780;
-  font-size: 68px;
-  line-height: 0.94;
-  letter-spacing: -0.05em;
+  font-size: var(--co-fs-section);
+  line-height: var(--co-lh-heading);
+  letter-spacing: var(--co-track-display);
   margin: 0;
   overflow-wrap: break-word;
 }
 .co-home-who-head p {
   margin: 24px 0 0;
   max-width: 36ch;
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   color: var(--co-ink2);
 }
 .co-home-who-list {
@@ -215,16 +233,17 @@
   gap: 20px;
 }
 .co-home-who-card {
-  padding: 26px 26px 28px;
+  padding: var(--co-pad-card);
   border-radius: 22px;
   min-width: 0;
 }
+/* 24px from icon to title, the same as the rule cards on the blue band. */
 .co-home-who-ic {
   display: grid;
   place-items: center;
   width: 46px;
   height: 46px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
   border-radius: 14px;
   color: var(--co-cobalt);
   background: rgba(35, 64, 232, 0.09);
@@ -232,18 +251,19 @@
   transition: translate 0.5s var(--co-spring), rotate 0.6s var(--co-spring), background-color 0.25s ease-out,
     color 0.25s ease-out, box-shadow 0.25s ease-out;
 }
+/* The card title style (.co-card-title in styles.css). */
 .co-home-who-card h3 {
   margin: 0 0 10px;
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 23px;
-  line-height: 1.15;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
   letter-spacing: -0.02em;
   transition: color 0.25s ease-out;
 }
 .co-home-who-card p {
   margin: 0;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   line-height: 1.55;
   color: var(--co-ink2);
 }
@@ -262,7 +282,7 @@
 
 /* A row with one "read more" link under a section. */
 .co-home-more {
-  margin-top: 44px;
+  margin-top: var(--co-gap-heading);
   position: relative;
 }
 
@@ -374,9 +394,14 @@
   }
 }
 
-/* The detail panel under the row. */
+/* The detail panel under the row. The step text is short, so a full-width
+   panel left a wide empty band between the text and the arrows. The panel
+   spans four of the six step columns instead (the width of four tiles and
+   the three 24px gaps between them), so the arrows sit right after the
+   text and the panel's right edge lines up with the fourth tile. */
 .co-steps-detail {
-  margin-top: 44px;
+  margin-top: var(--co-gap-heading);
+  max-width: max(calc((100% - 5 * 24px) * 4 / 6 + 3 * 24px), 600px);
   padding: 24px 28px 24px 24px;
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr) auto;
@@ -404,30 +429,33 @@
 .co-steps-text {
   min-width: 0;
 }
+/* "Step 01 of 06": a label. Its digits use the display face
+   (.co-num-inline in SixSteps.tsx), never tabular (monospaced) figures. */
 .co-steps-of {
   display: block;
-  font-size: 13px;
+  font-size: var(--co-fs-label);
   font-weight: 600;
   color: var(--co-cobalt);
-  font-variant-numeric: tabular-nums;
 }
+/* The selected step's title: the card title style (.co-card-title), the
+   same as the step tiles above it. */
 .co-steps-title {
   margin: 6px 0 8px;
-  font-stretch: 120%;
-  font-weight: 740;
-  font-size: 36px;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--co-navy);
 }
 .co-steps-body {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   color: var(--co-ink2);
 }
 .co-steps-then {
   margin: 12px 0 0;
-  font-size: 13.5px;
+  font-size: var(--co-fs-label);
   color: var(--co-mute);
 }
 .co-steps-nav {
@@ -480,7 +508,7 @@
   position: relative;
   max-width: 640px;
   margin: 28px 0 0;
-  font-size: 18px;
+  font-size: var(--co-fs-body);
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.86);
 }
@@ -531,7 +559,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 24px 48px;
   align-items: center;
-  padding: 30px;
+  padding: var(--co-pad-card);
   border-radius: 24px;
   background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
@@ -544,13 +572,14 @@
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
+/* The slider's label reads as the card's title: the card title style. */
 .co-fee-label {
   display: block;
   margin: 18px 0 16px;
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 24px;
-  line-height: 1.15;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 /* The slider: a mint fill up to the thumb, a big white thumb that grows
@@ -623,7 +652,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: rgba(255, 255, 255, 0.66);
 }
 .co-fee-status {
@@ -632,7 +661,7 @@
   gap: 10px;
   margin: 20px 0 0;
   font-weight: 600;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   color: #fff;
 }
 .co-fee-lock {
@@ -657,7 +686,7 @@
 }
 .co-fee-head {
   padding: 0 14px 8px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: rgba(255, 255, 255, 0.66);
 }
 .co-fee-head span:first-child {
@@ -675,7 +704,7 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.07);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-  font-size: 14.5px;
+  font-size: var(--co-fs-body-sm);
 }
 .co-fee-row-on {
   box-shadow: 0 0 0 1px rgba(142, 240, 201, 0.55) inset;
@@ -687,7 +716,7 @@
   height: 28px;
   border-radius: 9px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--co-fs-label);
   color: var(--co-navy);
   background: #fff;
 }
@@ -701,10 +730,11 @@
   gap: 10px;
   min-width: 0;
 }
+/* A fixed 2ch box keeps the bar from shifting when the score changes, so
+   the digits can stay the normal (not monospaced tabular) figures. */
 .co-fee-fit b {
   flex: none;
   width: 2ch;
-  font-variant-numeric: tabular-nums;
 }
 .co-fee-bar,
 .co-fee-meter {
@@ -737,7 +767,7 @@
 
 /* ---- For providers: one glass band ---------------------------------------- */
 .co-home-prov-wrap {
-  margin-top: 120px;
+  margin-top: var(--co-gap-section);
 }
 .co-home-prov {
   padding: 48px;
@@ -746,18 +776,19 @@
   gap: 24px 56px;
   align-items: end;
 }
+/* The section heading style (.co-section-title in styles.css). */
 .co-home-prov h2 {
   margin: 0;
   font-stretch: 125%;
   font-weight: 780;
-  font-size: 48px;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: var(--co-fs-section);
+  line-height: var(--co-lh-heading);
+  letter-spacing: var(--co-track-display);
   overflow-wrap: break-word;
 }
 .co-home-prov p {
   margin: 0 0 22px;
-  font-size: 16.5px;
+  font-size: var(--co-fs-body);
   line-height: 1.55;
   color: var(--co-ink2);
 }
@@ -780,39 +811,42 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .co-steps-detail {
-    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-columns: 120px minmax(0, 1fr) auto;
   }
   .co-steps-art {
     width: 120px;
     height: 120px;
   }
+}
+/* Too narrow for text and arrows side by side in four tile widths: the
+   panel goes full width and the arrows move under the text, lined up
+   with it, instead of out at the far right. */
+@media (max-width: 900px) {
+  .co-steps-detail {
+    max-width: none;
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
   .co-steps-nav {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
+    grid-column: 2;
   }
 }
 
 /* ---- Phone ---------------------------------------------------------------- */
 @media (max-width: 600px) {
-  .co-home-facts {
-    margin-top: 72px;
+  /* The four facts above the headline: a clean two-by-two grid. Every row
+     is as tall as the tallest label, so the rule lines on top of the four
+     labels sit at even heights. */
+  .co-hero .co-hero-meta {
+    grid-auto-rows: 1fr;
   }
   .co-home-facts ul {
     gap: 12px;
   }
   .co-home-fact {
-    padding: 16px 16px 18px;
     border-radius: 18px;
   }
   .co-home-facts p {
     margin-top: 10px;
-    font-size: 14px;
-  }
-  .co-odo {
-    font-size: 64px;
-  }
-  .co-home-who-head h2 {
-    font-size: 44px;
   }
   .co-home-who-head p {
     margin-top: 16px;
@@ -822,17 +856,8 @@
     gap: 14px;
     margin-top: 8px;
   }
-  .co-home-who-card {
-    padding: 22px;
-  }
   .co-home-who-ic {
-    margin-bottom: 18px;
-  }
-  .co-home-who-card h3 {
-    font-size: 20px;
-  }
-  .co-home-more {
-    margin-top: 32px;
+    margin-bottom: 20px;
   }
   .co-home-orbits-hero {
     right: -240px;
@@ -846,7 +871,6 @@
     height: 420px;
   }
   .co-steps-detail {
-    margin-top: 36px;
     padding: 18px;
     grid-template-columns: 84px minmax(0, 1fr);
     gap: 16px 18px;
@@ -861,26 +885,15 @@
     width: 60px;
     height: 60px;
   }
-  .co-steps-title {
-    font-size: 26px;
-  }
-  .co-steps-body {
-    font-size: 15.5px;
-  }
   .co-steps-arrow {
     width: 46px;
     height: 46px;
   }
   .co-home-free-lede {
-    font-size: 16px;
     margin-top: 18px;
   }
   .co-fee {
-    padding: 20px 16px;
     border-radius: 20px;
-  }
-  .co-fee-label {
-    font-size: 20px;
   }
   .co-fee-head,
   .co-fee-row {
@@ -890,27 +903,20 @@
   .co-fee-head {
     padding: 0 10px 6px;
   }
+  /* Narrow rows: the provider name and numbers drop to the label size so
+     "Provider 07" fits its 80px column. */
   .co-fee-row {
     padding: 9px 10px;
-    font-size: 13px;
+    font-size: var(--co-fs-label);
   }
   .co-fee-rank {
     width: 26px;
     height: 26px;
   }
-  .co-home-prov-wrap {
-    margin-top: 72px;
-  }
   .co-home-prov {
     padding: 26px 22px;
     grid-template-columns: minmax(0, 1fr);
     border-radius: 22px;
-  }
-  .co-home-prov h2 {
-    font-size: 32px;
-  }
-  .co-home-prov p {
-    font-size: 15.5px;
   }
 }
 
@@ -974,6 +980,20 @@
   /* The fee demo's lock answers every change with a quick pop. */
   .co-fee-lock {
     animation: co-home-pop 0.45s var(--co-spring);
+  }
+}
+/* Phones (items 14 and 15): the three rule cards, the fee demo and the
+   closing sentence and button sit one under another, and each one starts
+   its entrance only when it scrolls in. The delays written for the wide
+   layout (the third card waits 140ms for its neighbours, the closing block
+   260ms for its heading) only left an empty gap on a phone while a quick
+   swipe brought them in. Here they start at once; the entrance itself is
+   unchanged. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  .co-home-free .co-rules3 > [data-co-reveal="in"],
+  .co-home-free .co-home-fee[data-co-reveal="in"],
+  .co-home-final > [data-co-reveal="in"][data-co-variant] {
+    animation-delay: 0ms;
   }
 }
 @keyframes co-home-demo-in {

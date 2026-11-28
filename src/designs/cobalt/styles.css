@@ -374,7 +374,20 @@ a.co-btn-p:active,
 .co-h1 {
   font-stretch: 125%;
   font-weight: 820;
-  font-size: var(--co-fs-display);
+  /* The display size (--co-fs-display), but a little smaller on the
+     narrowest phones, so "ranked on fit." always fits on one line and the
+     headline reads in three lines ("Every HRIS," / "ranked on fit." /
+     "Free to you."), the same breaks as on a tablet.
+     clamp(smallest, preferred, largest):
+     - preferred, 14.3vw - 0.32rem, grows with the window: about 46px at
+       360px wide, 51px at 390px. It is steeper than the display size's own
+       line and meets it at about 423px wide, so from there up (every
+       tablet and desktop: 69px at 768, 79px at 1024, 96px at 1440) the
+       display size wins unchanged and nothing jumps;
+     - largest is the display size itself;
+     - smallest, 2.5rem (40px), only matters below about 320px wide.
+     This is the home headline only; other pages' h1 use --co-fs-title. */
+  font-size: clamp(2.5rem, 14.3vw - 0.32rem, var(--co-fs-display));
   line-height: var(--co-lh-display);
   letter-spacing: var(--co-track-display);
   margin: 0 0 0 -6px;
@@ -456,7 +469,8 @@ a.co-btn-p:active,
 .co-bhead h3 {
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 20px;
+  /* The shared card title size: 22px on desktop, 20px on phones. */
+  font-size: var(--co-fs-card);
   letter-spacing: -0.02em;
   margin: 0;
 }

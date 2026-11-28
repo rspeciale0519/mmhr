@@ -95,4 +95,14 @@ describe("the shared type scale", () => {
     }
     expect(token("--co-track-display")).toBe("-0.04em");
   });
+
+  test("never sets tabular figures in the shared stylesheets", () => {
+    // In Mona Sans, tabular figures are monospaced with slashed zeros; the
+    // site uses the normal display figures on every visible number.
+    for (const file of ["styles.css", "pages.css", "motion.css", "motion/motion-kit.css"]) {
+      // Comments are removed first: styles.css warns against it by name.
+      const rules = read(file).replace(/\/\*[\s\S]*?\*\//g, "");
+      expect({ file, tabular: /font-variant-numeric:\s*tabular-nums/.test(rules) }).toEqual({ file, tabular: false });
+    }
+  });
 });

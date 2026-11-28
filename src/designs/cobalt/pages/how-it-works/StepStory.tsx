@@ -5,11 +5,11 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 
 import { onScrollFrame } from "../../motion/frame";
 import { motionAllowed } from "../../motion/media";
-import { Spotlight, Tilt } from "../../motion/pointer";
+import { Spotlight } from "../../motion/pointer";
 import type { JourneyStep } from "./journey";
 import { SceneStill } from "./SceneStill";
 import { StepPicture } from "./StepPicture";
-import { STEP_COUNT, activeStepAt, jumpTarget, progressFromSteps, stillProgress } from "./story-scene";
+import { STEP_COUNT, activeStepAt, jumpTarget, stillProgress, storyProgress } from "./story-scene";
 
 // The 3D stage and its library download only in the browser, and only once
 // the story is close to the screen (see `near` below).
@@ -35,13 +35,6 @@ function storyModeNow() {
   return typeof window.matchMedia === "function" && window.matchMedia(STORY_QUERY).matches;
 }
 
-/**
- * The reading line, as a share of the window height from the top. A step
- * becomes active when its heading rises past this line, low on the screen,
- * so its change plays while the visitor reads it, not after it scrolls off.
- */
-const READING_LINE = 0.7;
-
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** A CSS variable in a style object (React's types only know real properties). */
@@ -62,17 +55,24 @@ function Arrow() {
  * The step texts are ordinary page content in an ordered list, always fully
  * readable. Beside them, on wide screens with motion allowed, one sticky
  * navy stage stays in view while the page scrolls past the steps. Where the
- * steps are on screen sets the story's progress (0 to 6), the stage draws
- * that moment, and the step under the reading line is highlighted. The
- * progress is also written as the CSS variable `--hiw-p` on the story, which
- * fills each step's timeline line and the rail's segments (how-it-works.css)
- * without React re-rendering on every frame.
+ * steps are on screen, measured against the stage's top edge, sets the
+ * story's progress (0 to 6; storyProgress in story-scene.ts), the stage
+ * draws that moment, and the current step is highlighted. When a step's
+ * text block sits level with the top of the stage, the stage shows that
+ * step's settled picture. The progress is also written as the CSS variable
+ * `--hiw-p` on the story, which fills each step's timeline line and the
+ * rail's segments (how-it-works.css) without React re-rendering on every
+ * frame.
  *
  * Under the stage, a step rail of real buttons (01 to 06, plus previous and
- * next) jumps to a step by scrolling the page smoothly to it. Scrolling is
- * never taken over: the page scrolls normally, the stage uses
- * `position: sticky`, the script only reads positions, and a jump is one
- * ordinary smooth `window.scrollTo`.
+ * next) jumps to a step by scrolling the page smoothly until that step's
+ * text starts level with the top of the stage, exactly how step 01 sits
+ * when the story first sticks. Scrolling is never taken over: the page
+ * scrolls normally, the stage uses `position: sticky`, the script only
+ * reads positions, and a jump is one ordinary smooth `window.scrollTo`.
+ *
+ * The stage box itself never moves under the mouse; only the 3D camera
+ * inside it leans toward the pointer (StoryStage.tsx).
  *
  * Other cases, all decided by the same media query in CSS and script:
  * - Phones (760px and narrower) get no sticky stage, no rail and no 3D.
@@ -104,6 +104,17 @@ export function StepStory({ steps }: { steps: readonly JourneyStep[] }) {
     });
   }, []);
 
+  /**
+   * The line the step texts line up with: the stage's top edge once it
+   * sticks, which is the sticky box's CSS `top` (how-it-works.css). Read
+   * from the CSS, so the script and the stylesheet can never disagree.
+   */
+  const measureAnchor = useCallback(() => {
+    const sticky = stickyRef.current;
+    const top = sticky ? parseFloat(getComputedStyle(sticky).top) : NaN;
+    return Number.isFinite(top) ? top : 0;
+  }, []);
+
   // Read the progress from the step positions while the story runs, on the
   // toolkit's shared frame loop (one measurement per frame, passive).
   useEffect(() => {
@@ -112,7 +123,7 @@ export function StepStory({ steps }: { steps: readonly JourneyStep[] }) {
     let next = 0;
     const stop = onScrollFrame({
       read: () => {
-        next = progressFromSteps(measureSteps(), window.innerHeight * READING_LINE);
+        next = storyProgress(measureSteps(), measureAnchor());
       },
       write: () => {
         progress.current = next;
@@ -124,18 +135,21 @@ export function StepStory({ steps }: { steps: readonly JourneyStep[] }) {
       stop();
       root.style.removeProperty("--hiw-p");
     };
-  }, [story, measureSteps]);
+  }, [story, measureSteps, measureAnchor]);
 
-  /** Scrolls the page (smoothly) so the story lands settled on step `index`. */
+  /**
+   * Scrolls the page (smoothly) until step `index`'s text starts level with
+   * the top of the stage; the stage then shows that step settled.
+   */
   const jumpTo = useCallback(
     (index: number) => {
       const target = Math.min(STEP_COUNT - 1, Math.max(0, index));
-      const top = jumpTarget(measureSteps(), target, window.innerHeight * READING_LINE, window.scrollY);
+      const top = jumpTarget(measureSteps(), target, measureAnchor(), window.scrollY);
       window.scrollTo({ top, behavior: motionAllowed() ? "smooth" : "auto" });
       const step = steps[target];
       if (step) setAnnouncement(`Step ${step.n} of ${pad(STEP_COUNT)}: ${step.title}`);
     },
-    [measureSteps, steps],
+    [measureSteps, measureAnchor, steps],
   );
 
   // Load the 3D stage only when the story is near the screen.
@@ -174,7 +188,8 @@ export function StepStory({ steps }: { steps: readonly JourneyStep[] }) {
             <span className="co-num co-hiw-num" data-co-reveal="" data-co-variant="scale">
               {step.n}
             </span>
-            <h3 data-co-reveal="" data-co-variant="left" style={cssVar("--co-delay", "80ms")}>
+            {/* co-card-title: the site's one card / step title style. */}
+            <h3 className="co-card-title" data-co-reveal="" data-co-variant="left" style={cssVar("--co-delay", "80ms")}>
               {step.title}
             </h3>
             <p className="co-hiw-sum" data-co-reveal="" data-co-variant="fade" style={cssVar("--co-delay", "160ms")}>
@@ -201,9 +216,10 @@ export function StepStory({ steps }: { steps: readonly JourneyStep[] }) {
       <div className="co-hiw-rail">
         <div className="co-hiw-sticky" ref={stickyRef}>
           {/* The stage repeats what the step texts say, so screen readers
-              skip it. It leans toward the mouse (Tilt), and the 3D camera
-              inside leans too. Hidden by CSS on phones and with less motion. */}
-          <Tilt aria-hidden="true" className="co-hiw-tilt" innerClassName="co-stage co-hiw-stage" max={3}>
+              skip it. The box stays still under the mouse (owner's request);
+              only the 3D camera inside leans toward the pointer. Hidden by
+              CSS on phones and with less motion. */}
+          <div aria-hidden="true" className="co-stage co-hiw-stage">
             {/* Keyed by step, so each new still fades in (how-it-works.css). */}
             <SceneStill id="co-hiw-stage-still" key={active} progress={stillProgress(active)} />
             {story && near ? <StoryStage readProgress={readProgress} /> : null}
@@ -215,7 +231,7 @@ export function StepStory({ steps }: { steps: readonly JourneyStep[] }) {
               <span className="co-chip co-chip-n co-hiw-chip">Illustration</span>
             </div>
             <span className="co-stage-key">Middle: your needs. Closer is a closer fit. Letters stand in for names.</span>
-          </Tilt>
+          </div>
 
           {/* Direct controls. Only while the story runs: they move the page
               through the story, so they mean nothing without it. */}

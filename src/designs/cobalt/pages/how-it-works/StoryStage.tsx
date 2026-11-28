@@ -46,6 +46,12 @@ const MINT = new Color(0x8ef0c9); // a picked contender, and "your needs"
 const ELEVATION = 0.5;
 const ELEVATION_DRIFT = 0.09;
 
+// How close the camera sits, as a share of the distance that fits the whole
+// field with room to spare. 0.88 brings the picture about 12% closer (the
+// owner asked for the field a little larger). The caption and key still
+// clear the field, and tagLeft (below) keeps every tag inside the stage.
+const ZOOM = 0.88;
+
 // How quickly the picture catches up with the scroll position (per second).
 // Lower is softer: a fast scroll or a step-rail jump plays as a glide.
 const FOLLOW = 4.2;
@@ -287,10 +293,11 @@ export function StoryStage({ readProgress }: Props) {
       // of the height (the same idea as the home page fit field).
       baseElevation = Math.min(0.8, ELEVATION + Math.max(0, 1.6 - camera.aspect) * 0.5);
       // Far enough to fit the field side to side, and top to bottom, at
-      // the highest the camera goes (the start of the story).
+      // the highest the camera goes (the start of the story), then ZOOM
+      // closer.
       const forWidth = 4.4 / (halfView * camera.aspect);
       const forHeight = (4.2 * Math.sin(baseElevation + ELEVATION_DRIFT) + 0.6) / halfView;
-      distance = Math.max(forWidth, forHeight);
+      distance = Math.max(forWidth, forHeight) * ZOOM;
       camera.updateProjectionMatrix();
     }
 
@@ -355,6 +362,25 @@ export function StoryStage({ readProgress }: Props) {
       return { left: (scratch.x * 0.5 + 0.5) * width, top: (-scratch.y * 0.5 + 0.5) * height };
     }
 
+    // Each tag's width in pixels, measured once and again only when its
+    // words change (or the stage resizes), so frames never wait on layout.
+    const tagWidths = new Map<HTMLElement, number>();
+    /**
+     * Where to centre a tag across the stage: over its dot, but never so
+     * near a side that part of the tag is cut off (12px from each side).
+     * Matters for the closer camera: as providers appear on the outer edge
+     * in step 02, a tag can sit right at the stage's side.
+     */
+    function tagLeft(tag: HTMLElement, left: number) {
+      let tagWidth = tagWidths.get(tag);
+      if (tagWidth === undefined) {
+        tagWidth = tag.offsetWidth;
+        tagWidths.set(tag, tagWidth);
+      }
+      const half = tagWidth / 2 + 12;
+      return Math.min(width - half, Math.max(half, left));
+    }
+
     /** Moves one step toward the scroll position and draws a frame. */
     function draw(seconds: number) {
       shown += (reader.current() - shown) * (1 - Math.exp(-seconds * FOLLOW));
@@ -403,7 +429,7 @@ export function StoryStage({ readProgress }: Props) {
         const tag = needTags.current[index];
         if (tag) {
           const spot = toScreen(dot.position.x, dot.position.y, dot.position.z);
-          tag.style.transform = `translate(${spot.left.toFixed(1)}px, ${spot.top.toFixed(1)}px) translate(-50%, -150%)`;
+          tag.style.transform = `translate(${tagLeft(tag, spot.left).toFixed(1)}px, ${spot.top.toFixed(1)}px) translate(-50%, -150%)`;
           tag.style.opacity = now.needsOpacity.toFixed(2);
         }
       });
@@ -465,15 +491,19 @@ export function StoryStage({ readProgress }: Props) {
           if (!provider.tag) {
             tag.style.opacity = "0";
           } else {
-            const spot = toScreen(x, y, z);
-            tag.style.transform = `translate(${spot.left.toFixed(1)}px, ${spot.top.toFixed(1)}px) translate(-50%, -150%)`;
-            tag.style.opacity = provider.tag.opacity.toFixed(2);
-            // Change the words only when they change, to keep frames cheap.
+            // Change the words only when they change, to keep frames cheap
+            // (and forget the old width, so the tag is measured again).
             const name = tag.firstChild;
-            if (name && name.textContent !== provider.tag.name) name.textContent = provider.tag.name;
             const note = tag.lastChild;
-            if (note && note.textContent !== provider.tag.note) note.textContent = provider.tag.note;
+            if (name && note && (name.textContent !== provider.tag.name || note.textContent !== provider.tag.note)) {
+              name.textContent = provider.tag.name;
+              note.textContent = provider.tag.note;
+              tagWidths.delete(tag);
+            }
             tag.classList.toggle("co-stage-tag-on", provider.tag.on);
+            const spot = toScreen(x, y, z);
+            tag.style.transform = `translate(${tagLeft(tag, spot.left).toFixed(1)}px, ${spot.top.toFixed(1)}px) translate(-50%, -150%)`;
+            tag.style.opacity = provider.tag.opacity.toFixed(2);
           }
         }
       });
@@ -512,6 +542,8 @@ export function StoryStage({ readProgress }: Props) {
 
     const sizeWatcher = new ResizeObserver(() => {
       resize();
+      // Text can wrap or reflow at a new size: measure the tags again.
+      tagWidths.clear();
       if (!frame) draw(0);
     });
     sizeWatcher.observe(host);

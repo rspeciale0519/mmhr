@@ -88,40 +88,46 @@ export function Checklist({ steps }: { steps: readonly ChecklistStep[] }) {
     <div className="co-res-check" data-all={count === total ? "" : undefined} data-some={count > 0 ? "" : undefined}>
       <Parallax aria-hidden="true" className="co-res-deco co-res-deco-a" max={80} speed={0.22} />
 
-      <div className="co-res-prog">
-        <svg aria-hidden="true" className="co-res-ring" height="64" viewBox="0 0 64 64" width="64">
-          <circle className="co-res-ring-bg" cx="32" cy="32" r="26" />
-          <circle
-            className="co-res-ring-fg"
-            cx="32"
-            cy="32"
-            r="26"
-            style={{ strokeDasharray: RING, "--off": `${(RING * (1 - count / total)).toFixed(2)}` } as CSSProperties}
-          />
-        </svg>
-        <p aria-hidden="true" className="co-res-count">
-          <RollingNumber value={count} /> of {total} done
-        </p>
-        {/* One pip per step, lit when that step is ticked. */}
-        <span aria-hidden="true" className="co-res-pips">
-          {ids.map((id) => (
-            <i data-on={done.has(id) ? "" : undefined} key={id} />
-          ))}
-        </span>
-        <p className="co-res-sr" role="status">
-          {message}
-        </p>
-        <button
-          className="co-btn co-btn-g co-btn-s co-res-reset"
-          disabled={count === 0}
-          onClick={() => {
-            reset();
-            say(0);
-          }}
-          type="button"
-        >
-          Reset checklist
-        </button>
+      {/* .co-res-pin is the sticky box (it stays under the menu while the
+          list scrolls); .co-res-prog is the visible bar inside it. Two
+          boxes, so the bar can change its look while it is stuck
+          (resources.css, "scroll-state"). */}
+      <div className="co-res-pin">
+        <div className="co-res-prog">
+          <svg aria-hidden="true" className="co-res-ring" height="64" viewBox="0 0 64 64" width="64">
+            <circle className="co-res-ring-bg" cx="32" cy="32" r="26" />
+            <circle
+              className="co-res-ring-fg"
+              cx="32"
+              cy="32"
+              r="26"
+              style={{ strokeDasharray: RING, "--off": `${(RING * (1 - count / total)).toFixed(2)}` } as CSSProperties}
+            />
+          </svg>
+          <p aria-hidden="true" className="co-res-count">
+            <RollingNumber value={count} /> of {total} done
+          </p>
+          {/* One pip per step, lit when that step is ticked. */}
+          <span aria-hidden="true" className="co-res-pips">
+            {ids.map((id) => (
+              <i data-on={done.has(id) ? "" : undefined} key={id} />
+            ))}
+          </span>
+          <p className="co-res-sr" role="status">
+            {message}
+          </p>
+          <button
+            className="co-btn co-btn-g co-btn-s co-res-reset"
+            disabled={count === 0}
+            onClick={() => {
+              reset();
+              say(0);
+            }}
+            type="button"
+          >
+            Reset checklist
+          </button>
+        </div>
       </div>
 
       <ol className="co-res-steps">
@@ -151,7 +157,8 @@ export function Checklist({ steps }: { steps: readonly ChecklistStep[] }) {
                     </svg>
                   </span>
                 </span>
-                <span aria-hidden="true" className="co-res-n">{String(index + 1).padStart(2, "0")}</span>
+                {/* The shared thin display numerals (styles.css .co-num). */}
+                <span aria-hidden="true" className="co-res-n co-num co-num-sm">{String(index + 1).padStart(2, "0")}</span>
                 <div className="co-res-step-text">
                   <h3 id={titleId}>
                     <label htmlFor={checkId}>

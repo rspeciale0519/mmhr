@@ -39,7 +39,11 @@ const easeOut = (t: number) => 1 - (1 - t) ** 4;
  *   Only a number that is still below the screen is reset to `from` and
  *   counted when it arrives, so a visible number never jumps backwards.
  * - No layout shift: an invisible copy of the final text (CSS ::after)
- *   reserves its width, and the digits are tabular (all the same width).
+ *   reserves its width, and the counting text is never allowed to widen
+ *   the box (motion-kit.css). The digits are the normal display figures,
+ *   never tabular ones: the site does not use tabular figures on numbers
+ *   visitors see, because in Mona Sans they are monospaced with slashed
+ *   zeros.
  * - Only the text changes; the count runs on animation frames and stops when
  *   done.
  */

@@ -52,6 +52,31 @@ describe("the step story's controls", () => {
     expect(rail.querySelector("[aria-live='polite']")?.textContent).toBe("Step 05 of 06: One approved RFP");
   });
 
+  test("a step button lines the step's text up with the top of the stage", () => {
+    setScreen({ wide: true });
+    const { container } = render(<StepStory steps={journeySteps} />);
+    // The stage sticks 96px down (set in how-it-works.css; here inline,
+    // because the test page has no stylesheet). The steps are 700px tall,
+    // the first one 1000px down the window; the page is scrolled to 400px.
+    (container.querySelector(".co-hiw-sticky") as HTMLElement).style.top = "96px";
+    vi.stubGlobal("scrollY", 400);
+    container.querySelectorAll<HTMLElement>(".co-hiw-step").forEach((step, index) => {
+      const top = 1000 + index * 700;
+      step.getBoundingClientRect = () => ({ top, bottom: top + 700 }) as DOMRect;
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /^04/ }));
+    });
+    // Step 04's top (3100px down) lands on the stage top (96px down).
+    expect(scrollTo.mock.calls[0][0].top).toBe(400 + 3100 - 96);
+  });
+
+  test("the stage box does not tilt or move under the mouse", () => {
+    setScreen({ wide: true });
+    const { container } = render(<StepStory steps={journeySteps} />);
+    expect(container.querySelector(".co-hiw-stage")?.closest(".co-tilt")).toBeNull();
+  });
+
   test("next moves one step on; previous does nothing on the first step", () => {
     setScreen({ wide: true });
     render(<StepStory steps={journeySteps} />);

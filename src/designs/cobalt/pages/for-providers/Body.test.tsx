@@ -29,6 +29,26 @@ describe("/for-providers", () => {
     expect(text).toContain("names masked");
   });
 
+  test("keeps the decorative glows inside their hidden clip box", () => {
+    const { container } = render(<ForProvidersBody />);
+    // The clip box stops the glows from widening the page (it scrolled
+    // sideways by 20px at 1024px wide before).
+    const bleed = container.querySelector(".co-fp-rules > .co-fp-bleed");
+    expect(bleed).toHaveAttribute("aria-hidden", "true");
+    expect(bleed?.querySelectorAll(".co-fp-deco")).toHaveLength(2);
+    expect(container.querySelectorAll(".co-fp-deco")).toHaveLength(2);
+  });
+
+  test("gives each of the six path steps a number and a title", () => {
+    const { container } = render(<ForProvidersBody />);
+    const steps = container.querySelectorAll(".co-fp-path > li");
+    expect(steps).toHaveLength(6);
+    for (const step of steps) {
+      expect(step.querySelector(".co-num")).not.toBeNull();
+      expect(step.querySelector("h3")).not.toBeNull();
+    }
+  });
+
   test("publishes no fee amount, percentage, or range", () => {
     const { container } = render(<ForProvidersBody />);
     const text = container.textContent ?? "";

@@ -19,11 +19,13 @@
   gap: 12px 16px;
   margin-bottom: 16px;
 }
+/* The one card title style (.co-card-title values). */
 .co-fp-flow-head h3 {
   margin: 0;
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 .co-fp-flow-tools {
@@ -84,7 +86,7 @@
   border-radius: 14px;
   background: transparent;
   font: inherit;
-  font-size: 14.5px;
+  font-size: var(--co-fs-body-sm);
   font-weight: 600;
   text-align: left;
   color: rgba(255, 255, 255, 0.72);
@@ -187,7 +189,7 @@
   top: 0;
   padding: 2px 8px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
@@ -230,7 +232,7 @@
 }
 .co-fp-status-sum {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: var(--co-fs-body-sm);
   color: rgba(255, 255, 255, 0.78);
 }
 .co-fp-status-list {
@@ -302,7 +304,7 @@
   margin: 14px 0 0;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
 }
 .co-fp-key div {
   display: flex;
@@ -347,18 +349,27 @@
 .co-fp-path-step {
   min-width: 0;
 }
+/* Equal heights in a row (owner's item 24). The grid stretches the three
+   items of a row to the tallest; the Tilt wrapper between the item and the
+   card passes that height on, and the card fills it (.co-fp-card has
+   height: 100%). Every card in a row then starts and ends at the same
+   place, so the top lines line up too. */
+.co-fp-path-step > .co-tilt {
+  height: 100%;
+}
 .co-fp-path .co-fp-card {
   position: relative;
-  padding: 26px 24px 26px;
+  padding: var(--co-pad-card);
 }
-/* The line across the top of each step. PathTrack writes --co-progress
-   (0 to 1) on the list; each step's line (--s = its place) draws in once
-   the page has scrolled far enough, one after another. Unset = all drawn. */
+/* The line across the top of each step, inset by the card padding so it
+   lines up with the text. PathTrack writes --co-progress (0 to 1) on the
+   list; each step's line (--s = its place) draws in once the page has
+   scrolled far enough, one after another. Unset = all drawn. */
 .co-fp-path .co-fp-card::before {
   content: "";
   position: absolute;
-  left: 24px;
-  right: 24px;
+  left: var(--co-pad-card);
+  right: var(--co-pad-card);
   top: 0;
   height: 3px;
   border-radius: 0 0 3px 3px;
@@ -371,17 +382,20 @@
   display: inline-block;
   transition: translate 0.45s var(--co-spring), color 0.3s ease-out;
 }
+/* The step title: the one card title style (.co-card-title values). */
 .co-fp-path h3 {
-  margin: 16px 0 6px;
-  font-weight: 650;
-  font-size: 18px;
-  line-height: 1.25;
+  margin: 16px 0 8px;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   transition: color 0.3s ease-out;
 }
 .co-fp-path p {
   margin: 0;
   max-width: 40ch;
-  font-size: 15px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 .co-tilt[data-co-hover] .co-num {
@@ -401,35 +415,56 @@
   position: relative;
   /* Keeps the glows (z-index -1) above the page, under the cards. */
   isolation: isolate;
+  /* Lets the glows measure this box's width (100cqw), see below. */
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
-/* Two soft glows behind the cards, moved by Parallax as the page scrolls. */
-.co-fp-deco {
+/* The clip box for the two glows, the same idea as the home page's
+   .co-home-bleed: it spans the full window width (from the screen's left
+   edge to its right edge, whatever the page margin) and reaches 320px above
+   and below the cards, with overflow hidden. A glow may run to the screen
+   edge, but nothing in here can make the page wider than the window. (At
+   1024px wide the right glow used to stick out 20px and let the page
+   scroll sideways.) */
+.co-fp-bleed {
   position: absolute;
   z-index: -1;
+  top: -320px;
+  bottom: -320px;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Two soft glows behind the cards, moved by Parallax as the page scrolls.
+   They are placed against the cards' box, not the clip box: 50% is the
+   middle of the window and 50cqw is half the cards' width, so
+   `50% - 50cqw` is the cards' left (or right) edge. The top and bottom
+   numbers are the old offsets (-170px, -190px) plus the clip box's 320px. */
+.co-fp-deco {
+  position: absolute;
   width: 460px;
   height: 460px;
   border-radius: 50%;
   pointer-events: none;
 }
 .co-fp-deco-a {
-  left: -140px;
-  top: -170px;
+  left: calc(50% - 50cqw - 140px);
+  top: 150px;
   background: radial-gradient(closest-side, rgba(91, 116, 255, 0.26), rgba(91, 116, 255, 0));
 }
 .co-fp-deco-b {
-  /* Stays inside the page margin, so it never widens the page. */
-  right: -60px;
-  bottom: -190px;
+  right: calc(50% - 50cqw - 60px);
+  bottom: 130px;
   background: radial-gradient(closest-side, rgba(142, 240, 201, 0.38), rgba(142, 240, 201, 0));
 }
 .co-fp-rule {
   height: 100%;
 }
 .co-fp-rule-in {
-  padding: 26px 26px 28px;
+  padding: var(--co-pad-card);
 }
 /* A round badge with a line icon. On hover it lifts, turns cobalt, and its
    moving part shifts (the dot lands, the strike draws, the eye looks). */
@@ -461,11 +496,12 @@
 .co-fp-rule[data-co-hover] path.co-fp-ico-move {
   scale: 1.12;
 }
+/* The rule title: the one card title style (.co-card-title values). */
 .co-fp-rules h3 {
   margin: 0 0 8px;
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 22px;
+  font-size: var(--co-fs-card);
   letter-spacing: -0.02em;
   line-height: 1.2;
   transition: color 0.3s ease-out;
@@ -473,7 +509,7 @@
 .co-fp-rules p {
   margin: 0;
   max-width: 42ch;
-  font-size: 16px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 
@@ -501,7 +537,7 @@
   margin: 0 -12px;
   padding: 16px 12px 16px 42px;
   border-radius: 12px;
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   line-height: 1.55;
   color: var(--co-ink2);
   transition: translate 0.45s var(--co-spring), background-color 0.3s ease-out, color 0.3s ease-out;
@@ -690,7 +726,7 @@
   height: 24px;
   padding: 0 9px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   font-weight: 600;
   color: #0b5a3e;
   background: rgba(142, 240, 201, 0.55);
@@ -798,7 +834,7 @@
 .co-fp-reply-steps li {
   position: relative;
   padding-left: 24px;
-  font-size: 15px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 .co-fp-reply-steps li::before {
@@ -997,9 +1033,6 @@
   }
 }
 @media (max-width: 600px) {
-  .co-fp-flow-head h3 {
-    font-size: 19px;
-  }
   .co-fp-panel {
     border-radius: 18px;
   }
@@ -1009,7 +1042,6 @@
   }
   .co-fp-step {
     padding: 10px 10px 8px;
-    font-size: 13.5px;
   }
   .co-fp-stage {
     min-height: 270px;
@@ -1017,9 +1049,9 @@
   .co-fp-status {
     padding: 18px 18px 20px;
   }
-  /* On a phone the tags show only the letter; the list says the status. */
+  /* On a phone the tags show only the letter; the list says the status.
+     They keep the 13px label size (the smallest on the site). */
   .co-fp-tag {
-    font-size: 11.5px;
     padding: 1px 7px;
   }
   .co-fp-tag b {
@@ -1029,18 +1061,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .co-fp-path .co-num {
-    font-size: 48px;
-  }
-  .co-fp-fact {
-    font-size: 16px;
-  }
   .co-fp-deco {
     width: 300px;
     height: 300px;
   }
+  /* On a phone the green glow lines up with the cards' right edge. */
   .co-fp-deco-b {
-    right: 0;
+    right: calc(50% - 50cqw);
   }
   .co-fp-switch {
     width: 100%;

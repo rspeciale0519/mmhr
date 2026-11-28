@@ -45,6 +45,27 @@ describe("a step's own picture (phones)", () => {
     expect(tagNames(container)).toEqual(["Provider A", "Provider B", "Provider C", "Provider D", "Provider E"]);
   });
 
+  test("marks each provider tag with its side of the middle, for the phone layout", () => {
+    // how-it-works.css points a phone tag away from the middle using
+    // data-side, and keeps it inside the picture using --x (0 to 100).
+    const { container } = render(<StepPicture index={3} n="04" />);
+    const tags = Array.from(container.querySelectorAll<HTMLElement>(".co-hiw-ptag"));
+    expect(tags.length).toBe(5);
+    for (const tag of tags) {
+      const x = Number(tag.style.getPropertyValue("--x"));
+      expect(x).toBeGreaterThan(0);
+      expect(x).toBeLessThan(100);
+      // Left of the middle reaches left, right of it reaches right.
+      const side = tag.dataset.side;
+      expect(["start", "mid", "end"]).toContain(side);
+      if (side === "start") expect(x).toBeLessThan(50);
+      if (side === "end") expect(x).toBeGreaterThan(50);
+    }
+    // Step 04's contenders sit on both sides of the middle.
+    const sides = new Set(tags.map((tag) => tag.dataset.side));
+    expect(sides.has("start") && sides.has("end")).toBe(true);
+  });
+
   test("with less motion: the settled still, no rewind, no Replay", () => {
     setMedia({ reduce: true });
     const { container } = render(

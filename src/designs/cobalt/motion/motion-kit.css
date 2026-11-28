@@ -240,14 +240,25 @@
 
 /* ---- CountUp --------------------------------------------------------------- */
 /* The number and an invisible copy of its final text share one grid cell,
-   so the box is always as wide as the final value: no shift while counting. */
+   so the box is always as wide as the final value: no shift while counting.
+   The digits are the normal display figures. Site rule: never
+   `font-variant-numeric: tabular-nums` on a number visitors see (in Mona
+   Sans those are monospaced figures with slashed zeros). */
 .co-count {
   display: inline-grid;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .co-count-n,
 .co-count::after {
   grid-area: 1 / 1;
+}
+/* Normal figures are not all one width, so a number on its way (say 1,088
+   on the way to 1,200) can be a hair wider than the final one.
+   `contain: inline-size` makes the counting text count as zero wide when
+   the box is sized, so only the invisible final copy sets the width and
+   the text after the number never moves. */
+.co-count-n {
+  contain: inline-size;
 }
 .co-count::after {
   content: attr(data-co-final);

@@ -48,6 +48,11 @@ const MINT = new Color(0x8ef0c9); // a picked contender, and "your needs"
 // wide stage. On a tall, narrow stage (a phone) it looks from higher up, so
 // the field fills the height and the tags have room.
 const ELEVATION = 0.42;
+// How close the camera sits, as a share of the distance that fits the whole
+// field in the box. Below 1 zooms in: the outermost dim dots may run past
+// the edge, while the tagged providers (the board's top rows, always well
+// inside the outer ring) keep their tags clear of the edges.
+const ZOOM = 0.87;
 // Scores that get a guide ring drawn on the field.
 const RING_SCORES = [90, 75, 60];
 
@@ -228,10 +233,11 @@ export function MatchStage({ nodes, reduced }: Props) {
       camera.aspect = width / height;
       const halfView = Math.tan((camera.fov * Math.PI) / 360);
       const elevation = Math.min(0.85, ELEVATION + Math.max(0, 2 - camera.aspect) * 0.5);
-      // Far enough to fit the field side to side, and top to bottom.
+      // Far enough to fit the field side to side, and top to bottom, then
+      // a little closer than that (ZOOM).
       const forWidth = 3.7 / (halfView * camera.aspect);
       const forHeight = (3.4 * Math.sin(elevation) + 0.45) / halfView;
-      const distance = Math.max(forWidth, forHeight);
+      const distance = Math.max(forWidth, forHeight) * ZOOM;
       base.y = Math.sin(elevation) * distance;
       base.z = Math.cos(elevation) * distance;
       base.distance = distance;

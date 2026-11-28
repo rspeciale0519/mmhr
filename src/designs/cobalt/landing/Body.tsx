@@ -126,7 +126,8 @@ export function CobaltBody() {
             <div className="co-enter" style={{ ["--co-delay" as string]: "620ms" }}>
               <Spotlight className="co-gl co-fee-note">
                 <span className="co-chip co-chip-m">Fees excluded</span>
-                <span style={{ fontSize: 14, color: "var(--co-ink2)" }}>
+                {/* A full sentence, so the 16px card body size, not a label size. */}
+                <span style={{ fontSize: "var(--co-fs-body-sm)", color: "var(--co-ink2)" }}>
                   Providers pay MMHR a referral fee. It is never an input to rank.
                 </span>
               </Spotlight>
@@ -238,7 +239,9 @@ export function CobaltBody() {
         <QuestionsAndAnswers items={homeQuestions} />
       </PageSection>
 
-      <section className="co-final" aria-labelledby="start-title">
+      {/* co-home-final lets home.css adjust this block on the home page only
+          (home.css stays loaded after a visitor moves to another page). */}
+      <section className="co-final co-home-final" aria-labelledby="start-title">
         <SplitText as="h2" id="start-title" stagger={70} text="Start with your needs list." />
         <Reveal delay={260} variant="rise">
           <p>Free for buyers. You sign directly with the provider you choose. Customers never pay MMHR.</p>

@@ -25,13 +25,15 @@
   display: grid;
   min-width: 0;
 }
-/* The card itself: the tilting inner layer of Tilt (with .co-gl glass). */
+/* The card itself: the tilting inner layer of Tilt (with .co-gl glass).
+   Padding is the shared card padding (styles.css), so every card on the
+   site has the same inner space. */
 .co-wif-card {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 24px 24px 26px;
+  padding: var(--co-pad-card);
 }
 /* A short cobalt-to-mint bar on the card's top edge that runs the full
    width on hover. */
@@ -69,27 +71,33 @@
 .co-wif-ico svg {
   transition: scale 0.45s var(--co-spring);
 }
-/* The card's number (ranking reasons, honesty checks). */
+/* The card's number (ranking reasons, honesty checks): the shared thin
+   display numerals at the "beside a title" size (.co-num-sm in
+   styles.css), kept faint until the card is hovered. */
 .co-wif-n {
   font-stretch: 125%;
   font-weight: 300;
-  font-size: 34px;
+  font-size: var(--co-fs-num-sm);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   color: rgba(13, 26, 74, 0.22);
   transition: color 0.3s ease-out, translate 0.5s var(--co-ease);
 }
+/* The one card title style (the same values as .co-card-title in
+   styles.css), and the 16px card body text. */
 .co-wif-card h3 {
   margin: 0 0 8px;
-  font-weight: 650;
-  font-size: 20px;
-  line-height: 1.25;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   transition: translate 0.45s var(--co-ease);
 }
 .co-wif-card p {
   margin: 0;
   max-width: 46ch;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 /* Colour changes work with any mouse, also with reduced motion. */
@@ -123,7 +131,7 @@
   gap: 14px;
   padding: 15px 18px;
   border-radius: 14px;
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   line-height: 1.45;
   background: rgba(255, 255, 255, 0.5);
   box-shadow: 0 0 0 1px var(--co-line) inset;
@@ -212,6 +220,20 @@
   top: 30%;
   width: 260px;
 }
+/* The ring must never cross the "does not do" rows (their light background
+   lets it show through the text). The scene is a size container, so the
+   rule below can measure it: the ring's left edge is at 90% of the scene
+   minus its 260px, and the rows end at 820px. Below 1223px of scene width
+   (tablets and phones) those meet, so the ring is hidden there. The soft
+   orbs stay. */
+.co-wif-scene:has(> .co-wif-decor[data-tone="c"]) {
+  container-type: inline-size;
+}
+@container (max-width: 1222px) {
+  .co-wif-decor[data-tone="c"] .co-wif-ring {
+    display: none;
+  }
+}
 .co-wif-decor[data-tone="b"] .co-wif-ring {
   right: auto;
   left: 38%;
@@ -277,7 +299,7 @@
   /* Space between stage boxes across (and the length of the lines between
      them), and between the decision row and the money lane below. */
   --fm-gap: 36px;
-  --fm-row: 56px;
+  --fm-row: 32px;
   height: auto;
   margin-bottom: 0;
   padding: 24px 28px 28px;
@@ -346,6 +368,17 @@
   display: flex;
   gap: 8px;
   margin-left: auto;
+}
+/* Beside the buttons, "money moved so far" takes the room that is left and
+   wraps inside it, so its longer last-step wording never pushes the
+   buttons onto a second row (which made the panel jump on step 7). */
+@media (min-width: 901px) {
+  .co-fm-money {
+    flex: 1 1 0;
+    min-width: 0;
+    /* Two wrapped lines still fit the 40px button row. */
+    line-height: 1.3;
+  }
 }
 
 /* Buttons on the dark stage. */
@@ -492,7 +525,6 @@
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
-  min-height: 136px;
   padding: 14px 14px 16px;
   border: 0;
   border-radius: 14px;
@@ -581,19 +613,21 @@
   opacity: 0;
   pointer-events: none;
 }
+/* The stage number: the shared thin display numerals at the "beside a
+   title" size (--co-fs-num-sm, styles.css). */
 .co-fm-num {
   font-stretch: 125%;
   font-weight: 300;
-  font-size: 30px;
+  font-size: var(--co-fs-num-sm);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   color: #9fb0ff;
 }
 .co-fm-node[data-state="current"] .co-fm-num {
   color: var(--co-mint);
 }
 .co-fm-title {
-  margin-top: 18px;
+  margin-top: 14px;
   font-weight: 650;
   font-size: 15px;
   line-height: 1.25;
@@ -602,7 +636,7 @@
 }
 .co-fm-tag {
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   line-height: 1.35;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -743,7 +777,9 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   column-gap: var(--fm-gap);
-  align-items: start;
+  /* The two notes sit on the band's middle line, level with the fee box,
+     instead of hanging at the top of an empty band. */
+  align-items: center;
   min-width: 0;
 }
 .co-fm-lane::before {
@@ -758,7 +794,6 @@
 .co-fm-lane > .co-fm-node {
   grid-column: 6;
   grid-row: 1;
-  min-height: 116px;
 }
 .co-fm-lane .co-fm-num {
   color: var(--co-mint);
@@ -776,8 +811,7 @@
 .co-fm-lane-gap {
   grid-row: 1;
   margin: 0;
-  padding-top: 6px;
-  font-size: 13px;
+  font-size: var(--co-fs-label);
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.78);
   min-width: 0;
@@ -792,9 +826,11 @@
   font-weight: 650;
   color: var(--co-mint);
 }
-/* Under the scoring column: "no line from fees into scoring". */
+/* Under the scoring column: "no line from fees into scoring". It starts
+   under scoring and may run on across the empty middle of the lane, so it
+   reads on one line. */
 .co-fm-lane-gap {
-  grid-column: 2;
+  grid-column: 2 / 5;
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -821,35 +857,45 @@
 
 /* ---- Follow the money: explanation and "what if" -------------------------- */
 
+/* The explanation (left) and "What if a provider paid more?" (right). Both
+   columns are flex columns that fill the row, and each pins its last block
+   (the "Scoring reads" ledger, the sample-data note) to the bottom, so the
+   two columns always end on the same line, whatever the step's text
+   length. The explanation is set at the lede size so it fills its column
+   instead of leaving an empty lower-left corner (owner item 20). */
 .co-fm-lower {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 32px;
   padding-top: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .co-fm-detail {
+  display: flex;
+  flex-direction: column;
   padding-right: 40px;
   min-width: 0;
 }
+/* The explanation's title: the one card title style (.co-card-title). */
 .co-fm-detail h3 {
   margin: 0 0 10px;
   font-stretch: 115%;
   font-weight: 700;
-  font-size: 26px;
-  line-height: 1.1;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
   letter-spacing: -0.02em;
   color: #fff;
 }
 .co-fm-detail p {
   margin: 0;
-  max-width: 56ch;
-  font-size: 16.5px;
-  line-height: 1.6;
+  max-width: 60ch;
+  font-size: var(--co-fs-lede);
+  line-height: 1.55;
 }
-/* Room for the longest explanation, so previews never make the panel jump. */
+/* Room for the longest explanation (step 5), so a preview never makes the
+   panel jump: 46px number row + 36px title + five lines of text. */
 .co-fm-current {
-  min-height: 196px;
+  min-height: calc(82px + 5 * 1.55 * var(--co-fs-lede));
 }
 .co-fm-current[data-money] h3 {
   color: var(--co-mint);
@@ -863,9 +909,9 @@
 .co-fm-where-n {
   font-stretch: 125%;
   font-weight: 300;
-  font-size: 40px;
+  font-size: var(--co-fs-num-sm);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   color: #9fb0ff;
 }
 /* The selected stage's explanation repeated under its box: phones only. */
@@ -873,19 +919,22 @@
   display: none;
 }
 /* "Scoring reads / never reads": two short rows under the explanation. */
+/* margin-top: auto pins it to the bottom of the column (see .co-fm-lower);
+   the padding keeps at least 28px between it and the explanation. */
 .co-fm-ledger {
   display: grid;
   gap: 10px;
-  margin: 28px 0 0;
-  max-width: 56ch;
+  margin: auto 0 0;
+  padding-top: 28px;
+  max-width: 60ch;
 }
+/* Each rule is a short mint (or white) label over its sentence. */
 .co-fm-ledger > div {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 12px;
+  gap: 2px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 14.5px;
+  font-size: var(--co-fs-body-sm);
 }
 .co-fm-ledger dt {
   font-weight: 650;
@@ -898,6 +947,10 @@
   margin: 0;
 }
 .co-fm-what {
+  /* A size container, so the table below can check its own width. */
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
   padding-left: 40px;
   border-left: 1px solid rgba(255, 255, 255, 0.12);
   min-width: 0;
@@ -910,10 +963,14 @@
   flex-wrap: wrap;
   margin-bottom: 10px;
 }
+/* The one card title style (.co-card-title), in white on the navy stage. */
 .co-fm-what-head h3 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 650;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 .co-fm-chip {
@@ -922,32 +979,33 @@
   height: 26px;
   padding: 0 10px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 500;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
 }
 
-/* The sample ranking. Numbers line up in columns. */
+/* The sample ranking. No tabular figures: in this font they are a
+   monospaced design with slashed zeros (owner item 10). The fixed column
+   widths below keep the numbers lined up. */
 .co-fm-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
 }
 .co-fm-table th {
   padding: 0 10px 8px 0;
   text-align: left;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
 }
 .co-fm-table th:last-child {
-  width: 34%;
+  width: 30%;
 }
 .co-fm-table td {
-  padding: 9px 10px 9px 0;
+  padding: 7px 10px 7px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   vertical-align: middle;
 }
@@ -955,10 +1013,20 @@
 .co-fm-table th:last-child {
   padding-right: 0;
 }
+/* "Name masked" sits after the provider on the same line (a shorter
+   table, so the panel is less tall). When the column is too narrow for
+   that, every row puts it on its own line, so the rows stay even. */
 .co-fm-table td small {
-  display: block;
-  font-size: 12px;
+  margin-left: 8px;
+  font-size: var(--co-fs-label);
+  white-space: nowrap;
   color: rgba(255, 255, 255, 0.65);
+}
+@container (max-width: 399px) {
+  .co-fm-table td small {
+    display: block;
+    margin-left: 0;
+  }
 }
 .co-fm-rank {
   width: 40px;
@@ -1008,9 +1076,9 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  margin-top: 14px;
-  padding: 10px 14px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 14px;
   border-radius: 12px;
   text-align: left;
   font-size: 14.5px;
@@ -1042,16 +1110,21 @@
   transform: translateX(16px);
   background: #0b1541;
 }
+/* Room for three lines, the longer of the two sentences on wide screens,
+   so flipping the switch never makes the panel jump. */
 .co-fm-verdict {
   margin: 12px 0 0;
   min-height: 4.65em;
-  font-size: 14.5px;
+  font-size: var(--co-fs-body-sm);
   line-height: 1.55;
   color: #fff;
 }
+/* margin-top: auto pins the note to the bottom of the column, level with
+   the ledger on the left (see .co-fm-lower). */
 .co-fm-note {
-  margin: 8px 0 0;
-  font-size: 12.5px;
+  margin: auto 0 0;
+  padding-top: 8px;
+  font-size: var(--co-fs-label);
   color: rgba(255, 255, 255, 0.65);
 }
 
@@ -1067,6 +1140,26 @@
   }
   .co-fm-title {
     font-size: 14px;
+  }
+  /* The two columns under the diagram are narrower here. The right one
+     gets a little more width, so "What if a provider paid more?" and its
+     "Sample data" chip stay on one line; the longest explanation then runs
+     to seven lines and the longer "what if" sentence to four, so both
+     reserves grow to match. */
+  .co-fm-lower {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .co-fm-current {
+    min-height: calc(82px + 7 * 1.55 * var(--co-fs-lede));
+  }
+  .co-fm-verdict {
+    min-height: 6.2em;
+  }
+}
+/* Just above phone width the explanation column is narrowest: eight lines. */
+@media (max-width: 1000px) {
+  .co-fm-current {
+    min-height: calc(82px + 8 * 1.55 * var(--co-fs-lede));
   }
 }
 
@@ -1105,7 +1198,6 @@
   }
   .co-fm-num {
     grid-row: 1 / span 2;
-    font-size: 26px;
   }
   .co-fm-title {
     margin-top: 0;
@@ -1201,7 +1293,7 @@
     display: block;
     margin: 0;
     padding: 10px 4px 2px;
-    font-size: 15px;
+    font-size: var(--co-fs-body-sm);
     line-height: 1.55;
     color: #fff;
   }
@@ -1214,10 +1306,7 @@
   }
   .co-fm-ledger {
     margin-top: 0;
-  }
-  .co-fm-ledger > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    padding-top: 0;
   }
   .co-fm-what {
     margin-top: 24px;
@@ -1245,10 +1334,15 @@
   gap: 12px;
   margin-bottom: 18px;
 }
+/* "Try an input" is the panel's title: the one card title style
+   (.co-card-title values in styles.css). */
 .co-si-hint {
   margin: 0;
-  font-weight: 650;
-  font-size: 18px;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--co-navy);
 }
 .co-si-chip {
@@ -1257,7 +1351,7 @@
   height: 26px;
   padding: 0 10px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 500;
   color: var(--co-ink2);
   background: rgba(13, 26, 74, 0.05);
@@ -1338,7 +1432,7 @@
 .co-si-in small {
   flex: none;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: var(--co-mute);
 }
 .co-si-inputs > li[data-accepted] .co-si-in small {
@@ -1408,7 +1502,7 @@
   font-weight: 700;
 }
 .co-si-core small {
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: rgba(255, 255, 255, 0.75);
 }
 .co-si-lock {
@@ -1448,7 +1542,7 @@
 }
 .co-si-rank small {
   display: block;
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   font-weight: 400;
   color: var(--co-mute);
 }
@@ -1467,13 +1561,20 @@
 }
 .co-si-msg {
   flex: 1 1 380px;
-  min-height: 3.2em;
+  min-height: 3.1em;
   margin: 0;
   max-width: 62ch;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   font-weight: 550;
   line-height: 1.55;
   color: var(--co-navy);
+}
+/* Before the first try there is no sentence yet. Reserving two empty lines
+   then left a blank band under the counter (owner item 21), so the space is
+   only held once a sentence is showing; from then on it stays, and later
+   tries never make the panel jump. */
+.co-si-msg:has(> span:empty) {
+  min-height: 0;
 }
 .co-si-msg span {
   display: block;
@@ -1482,10 +1583,12 @@
   display: flex;
   gap: 6px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--co-fs-label);
   color: var(--co-mute);
-  font-variant-numeric: tabular-nums;
 }
+/* No tabular figures (they draw slashed zeros in this font). The counter
+   is pinned to the panel's right edge, so a count that gets wider only
+   moves the words to its left, never "Ranking moved". */
 .co-si-count b {
   color: var(--co-navy);
 }
@@ -1519,9 +1622,14 @@
 }
 
 @media (max-width: 600px) {
+  /* The text size already steps down to 16px through --co-fs-body. */
   .co-wif-not {
-    font-size: 16px;
     padding: 14px;
+  }
+  /* On a phone the longer "what if" sentence runs to five lines: reserve
+     them, so the switch never makes the panel jump. */
+  .co-fm-verdict {
+    min-height: 7.75em;
   }
   /* Phones get one particle per line instead of three. */
   .co-wif-run > span:nth-child(n + 2) {

@@ -15,9 +15,78 @@
    - Phone (760px and narrower): no sticky stage; each step's still picture
      sits above its text. */
 
+/* ---- Hero, with a compact list of the six steps beside it ----------------- */
+
+/* On wide screens (1200px and up) the hero shares its row with a short list
+   of the six steps, bottom-aligned with the hero's buttons, so the right
+   half of the first screen previews the journey. Narrower screens have no
+   room beside the large title, so the list is left out there (the hero is
+   nearly full width anyway). */
+.co-hiw-glance {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .co-hiw-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    column-gap: clamp(2.5rem, 5vw, 6rem);
+    align-items: end;
+  }
+  .co-hiw-glance {
+    display: block;
+  }
+}
+.co-hiw-glance ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--co-line);
+}
+.co-hiw-glance li {
+  border-bottom: 1px solid var(--co-line);
+}
+/* Each row is a link to its step: the number in the thin display numerals,
+   then the step title. At least 44px tall, so it is easy to hit. */
+.co-hiw-glance a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 44px;
+  padding: 8px 6px 8px 0;
+  border-radius: 10px;
+  font-size: var(--co-fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color 0.2s ease-out;
+}
+.co-hiw-glance .co-num {
+  /* Same width for every number, so the titles line up. */
+  min-width: 2.3ch;
+  transition: translate 0.45s var(--co-spring), color 0.2s ease-out;
+}
+.co-hiw-glance a:hover {
+  color: var(--co-cobalt);
+}
+.co-hiw-glance a:hover .co-num {
+  translate: 6px 0;
+  color: var(--co-navy);
+}
+.co-hiw-glance a:focus-visible {
+  outline: 2px solid var(--co-cobalt);
+  outline-offset: 2px;
+}
+
 /* ---- Story layout -------------------------------------------------------- */
 
 .co-hiw-story {
+  /* The stage's top edge once it sticks. Every step's text lines up with
+     it: step 01 when the story first sticks, any step after a jump from
+     the rail. StepStory.tsx reads this value from .co-hiw-sticky's `top`. */
+  --hiw-top: 96px;
+  /* The stage's height, and the rail of buttons under it. */
+  --hiw-stage-h: min(560px, calc(100vh - 196px));
+  --hiw-ctrl-h: 44px;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 56px;
@@ -36,8 +105,14 @@
 .co-hiw-step {
   position: relative;
   min-height: 72vh;
-  padding: 6px 0 56px 28px;
+  /* No top padding: the step number starts at the block's top edge, which
+     lines up with the stage's top edge (see --hiw-top). */
+  padding: 0 0 56px 28px;
   border-left: 2px solid var(--co-line);
+  /* A link to #step-03 (the list in the hero) lands with the step's top
+     at --hiw-top: the page already keeps 88px clear for the menu
+     (scroll-padding-top in pages.css), plus this 8px. */
+  scroll-margin-top: 8px;
   transition: border-color 0.2s ease-out;
 }
 /* The step's timeline line fills from the top as the story moves through
@@ -59,22 +134,28 @@
 .co-hiw-step:last-child {
   padding-bottom: 0;
 }
+/* While the story runs, the last step is at least as tall as the sticky
+   stage and its rail, so the stage is still stuck at --hiw-top when the
+   last step's text lines up with it (otherwise the stage would already be
+   scrolling away and the two tops would not meet). */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .co-hiw-step:last-child {
+    min-height: max(72vh, calc(var(--hiw-stage-h) + 14px + var(--hiw-ctrl-h)));
+  }
+}
+/* The step number is the thin display numeral (.co-num sets its size). */
 .co-hiw-num {
-  font-size: 56px;
   transition: color 0.2s ease-out, translate 0.6s var(--co-spring);
 }
+/* The step title uses the shared card title style (.co-card-title in
+   StepStory.tsx); this only spaces it. */
 .co-hiw-step h3 {
   margin: 14px 0 8px;
-  font-stretch: 120%;
-  font-weight: 700;
-  font-size: 34px;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
   transition: color 0.2s ease-out;
 }
 .co-hiw-sum {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   color: var(--co-ink2);
 }
 
@@ -105,9 +186,10 @@
   color: var(--co-navy);
   transition: translate 0.45s var(--co-spring), color 0.2s ease-out;
 }
+/* 16px, in the dark secondary ink (about 9:1 on the page background). */
 .co-hiw-parts dd {
   margin: 0;
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   line-height: 1.55;
   color: var(--co-ink2);
   transition: color 0.2s ease-out;
@@ -120,17 +202,17 @@
   color: var(--co-navy);
 }
 
-/* While the story runs, the step under the reading line is marked with
-   aria-current. It gets the cobalt edge; the others step back to the muted
-   text color, which still reads at well over 4.5:1 contrast. */
+/* While the story runs, the current step is marked with aria-current. Its
+   number slides in; the other steps' numbers and titles step back to the
+   lighter colors (the title's muted color still reads at over 4.5:1). Their
+   sentences keep the dark ink, so every step's text stays easy to read. */
 .co-hiw-step[aria-current="step"] .co-hiw-num {
   translate: 10px 0;
 }
 .co-hiw-steps:has([aria-current]) .co-hiw-step:not([aria-current]) .co-hiw-num {
   color: var(--co-cob2);
 }
-.co-hiw-steps:has([aria-current]) .co-hiw-step:not([aria-current]) h3,
-.co-hiw-steps:has([aria-current]) .co-hiw-step:not([aria-current]) dd {
+.co-hiw-steps:has([aria-current]) .co-hiw-step:not([aria-current]) h3 {
   color: var(--co-mute);
 }
 
@@ -139,15 +221,16 @@
 .co-hiw-rail {
   min-width: 0;
 }
-/* The stage and its controls stay in view together. */
+/* The stage and its controls stay in view together. The stage itself never
+   moves under the mouse; only the 3D camera inside leans (StoryStage.tsx). */
 .co-hiw-sticky {
   position: sticky;
-  top: 96px;
+  top: var(--hiw-top);
   display: grid;
   gap: 14px;
 }
 .co-hiw-rail .co-hiw-stage {
-  height: min(560px, calc(100vh - 196px));
+  height: var(--hiw-stage-h);
   margin: 0;
   /* Lets the still picture size itself to the stage (cqw/cqh below). */
   container-type: size;
@@ -196,8 +279,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: var(--hiw-ctrl-h);
+  height: var(--hiw-ctrl-h);
   border: 0;
   border-radius: 13px;
   color: var(--co-navy);
@@ -249,7 +332,9 @@
   display: grid;
   gap: 7px;
   width: 100%;
-  padding: 8px 8px 9px;
+  /* 44px tall in all (number, gap, bar and this padding), easy to hit. */
+  min-height: var(--hiw-ctrl-h);
+  padding: 10px 8px 11px;
   border: 0;
   border-radius: 12px;
   font: inherit;
@@ -290,7 +375,7 @@
   z-index: 3;
   padding: 6px 10px;
   border-radius: 9px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 600;
   white-space: nowrap;
   color: #fff;
@@ -361,7 +446,7 @@
 .co-hiw-chip {
   height: 26px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: #fff;
   background: rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
@@ -429,6 +514,18 @@
   cursor: pointer;
   transition: background-color 0.2s ease-out, scale 0.2s var(--co-ease);
 }
+/* The button looks 32px tall; this invisible layer makes it 44px to hit.
+   Its top and bottom reach out by half the missing height each:
+   (button height - 44px) / 2, which is negative for a small button. The
+   same layer is used on the masking demo's small controls below. */
+.co-hiw-replay::before,
+.co-hiw-seg-ctl button::before,
+.co-hiw-switch::before,
+.co-hiw-swap-btn.co-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((44px - 100%) / -2) 0;
+}
 .co-hiw-replay svg {
   transition: rotate 0.6s var(--co-spring);
 }
@@ -495,23 +592,50 @@
   }
   .co-hiw-step-pic {
     border-radius: 14px;
+    /* A 16px taller box: the drawing starts below the "Illustration" chip
+       and the Replay button, so the top tag never runs under them. The
+       band is the same navy as the picture, so it does not show. */
+    padding-top: 16px;
   }
-  .co-hiw-num {
-    font-size: 40px;
+  /* Slightly shorter tags (13px text in a 19.5px tall tag instead of
+     21.5px), so tags on neighbouring rows keep a gap on a 360px phone. */
+  .co-hiw-step-pic .co-hiw-tag {
+    line-height: 1.35;
+  }
+  /* Phone pictures are only about 336px wide, so centred provider tags
+     (80 to 170px wide) covered each other: two contenders sit about 77px
+     apart, one each side of the middle. Here each provider tag reaches
+     outward from its dot instead, away from the middle (SceneStill.tsx
+     marks the side in data-side), and is held 8px inside the picture's
+     edges. Wider pictures keep the centred tags from .co-hiw-tag above.
+
+     How the numbers work: the picture is a size container, so 1cqw is 1%
+     of its width. `--x` is the dot's distance from the left edge in
+     percent, so `var(--x) * 1cqw` is that distance in pixels. In
+     translate(), a percent is a share of the tag's own width. */
+  .co-hiw-step-pic .co-hiw-still {
+    container-type: inline-size;
+  }
+  /* Left of the middle: the tag's right end sits 10px past its dot,
+     but its left end never goes nearer than 8px to the picture's edge. */
+  .co-hiw-step-pic .co-hiw-ptag[data-side="start"] {
+    transform: translate(max(-100% + 10px, 8px - var(--x) * 1cqw), -150%);
+  }
+  /* Right of the middle: the mirror image. The tag's left end sits 10px
+     before its dot, and its right end stays 8px inside the right edge. */
+  .co-hiw-step-pic .co-hiw-ptag[data-side="end"] {
+    transform: translate(min(-10px, (100 - var(--x)) * 1cqw - 8px - 100%), -150%);
+  }
+  /* Near the middle: centred over the dot, held 8px inside both edges. */
+  .co-hiw-step-pic .co-hiw-ptag[data-side="mid"] {
+    transform: translate(clamp(8px - var(--x) * 1cqw, -50%, (100 - var(--x)) * 1cqw - 8px - 100%), -150%);
   }
   .co-hiw-step h3 {
     margin-top: 8px;
-    font-size: 26px;
-  }
-  .co-hiw-sum {
-    font-size: 16px;
   }
   .co-hiw-parts > div {
     grid-template-columns: 60px minmax(0, 1fr);
     gap: 10px;
-  }
-  .co-hiw-parts dd {
-    font-size: 15px;
   }
 }
 
@@ -637,7 +761,7 @@
   background: rgba(255, 255, 255, 0.75);
 }
 .co-hiw-rank {
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 650;
   color: var(--co-cob2);
   transition: translate 0.4s var(--co-spring), color 0.2s ease-out;
@@ -705,9 +829,11 @@
 .co-hiw-board li:hover .co-hiw-bar i {
   filter: brightness(1.15) saturate(1.1);
 }
+/* Default (proportional) figures on purpose: tabular figures in Mona Sans
+   are monospaced with slashed zeros. The fixed grid column keeps the
+   number from shifting anything. */
 .co-hiw-score {
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--co-navy);
 }
@@ -717,7 +843,7 @@
   justify-self: start;
   min-height: 0;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 600;
   color: #0b5a3e;
   opacity: 0;
@@ -729,7 +855,7 @@
    the buyer swapped after seeing its name. */
 .co-hiw-pick {
   justify-self: end;
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   font-weight: 650;
   line-height: 1;
   color: var(--co-mute);
@@ -761,10 +887,11 @@
 .co-hiw-swap p {
   flex: 1 1 16em;
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }
 .co-hiw-swap-btn.co-btn {
+  position: relative;
   height: 38px;
   padding: 0 16px;
   border-radius: 11px;
@@ -792,6 +919,7 @@
   border-top: 1px solid var(--co-line);
 }
 .co-hiw-switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -835,7 +963,7 @@
 }
 .co-hiw-fee-note {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-mute);
   transition: color 0.3s ease-out;
 }
@@ -846,6 +974,12 @@
 /* The advisor review text: a little wider measure. */
 .co-hiw-review {
   max-width: 760px;
+}
+/* The last paragraph of a text block adds no space of its own, so the
+   next section starts exactly one section gap (--co-gap-section) below. */
+.co-hiw-masking .co-page-copy > :last-child,
+.co-hiw-review > :last-child {
+  margin-bottom: 0;
 }
 
 /* ---- After the RFP: four cards in a row ----------------------------------- */
@@ -879,7 +1013,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 46px;
+  /* Level with the middle of the card numbers (card padding + half a number). */
+  top: calc(var(--co-pad-card) + var(--co-fs-num-sm) / 2);
   z-index: -1;
   height: 2px;
   border-radius: 2px;
@@ -896,8 +1031,8 @@
   flex-direction: column;
   gap: 16px;
   height: 100%;
-  padding: 22px;
-  font-size: 15.5px;
+  padding: var(--co-pad-card);
+  font-size: var(--co-fs-body-sm);
   line-height: 1.55;
   color: var(--co-ink2);
 }
@@ -906,8 +1041,8 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 22px;
-  right: 22px;
+  left: var(--co-pad-card);
+  right: var(--co-pad-card);
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, var(--co-cobalt), var(--co-mint));
@@ -921,19 +1056,20 @@
   justify-content: space-between;
   gap: 10px;
 }
+/* The small display numeral (the .co-num .co-num-sm values). */
 .co-hiw-card-n {
   font-stretch: 125%;
   font-weight: 250;
-  font-size: 44px;
+  font-size: var(--co-fs-num-sm);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   color: var(--co-cobalt);
   transition: translate 0.5s var(--co-spring), color 0.2s ease-out;
 }
 .co-hiw-who {
   height: 26px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   font-weight: 600;
   transition: scale 0.4s var(--co-spring);
 }
@@ -977,6 +1113,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
+  /* In one column the ring would sit behind the paragraphs and cross the
+     text, so it is left out (the soft blob stays). */
+  .co-hiw-deco-ring {
+    display: none;
+  }
   .co-hiw-after {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -989,9 +1130,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .co-hiw-card-n {
-    font-size: 34px;
-  }
   .co-hiw-mask {
     padding: 16px;
   }
@@ -999,11 +1137,6 @@
     grid-template-columns: 22px minmax(0, 7.5em) minmax(0, 1fr) 26px 32px;
     column-gap: 9px;
     padding: 10px 6px;
-  }
-  .co-hiw-deco-ring {
-    width: 220px;
-    height: 220px;
-    right: 0;
   }
   .co-hiw-deco-blob {
     left: 10%;
@@ -1119,9 +1252,12 @@
   .co-hiw-card-n,
   .co-hiw-who,
   .co-hiw-card-arrow,
-  .co-hiw-card-text {
+  .co-hiw-card-text,
+  .co-hiw-glance a,
+  .co-hiw-glance .co-num {
     transition: none;
   }
+  .co-hiw-glance a:hover .co-num,
   .co-hiw-part:hover dt,
   .co-hiw-board li:hover .co-hiw-rank,
   .co-hiw-card-n,

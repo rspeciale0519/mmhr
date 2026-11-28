@@ -15,6 +15,8 @@ afterEach(() => {
 const stepButton = (title: string) => screen.getByRole("button", { name: title });
 const current = () => document.querySelector('[aria-current="step"]')?.textContent;
 const runningBar = () => document.querySelector(".co-step-run");
+/** The "Step 01 of 06" label (its digits sit in their own spans). */
+const stepLabel = () => document.querySelector(".co-steps-of")?.textContent;
 
 /** Pretends the stepper scrolled into view (the useInView observer fires). */
 function scrollIntoView(root: Element) {
@@ -44,7 +46,13 @@ test("shows all six steps in the HTML, the first one selected", () => {
     expect(screen.getAllByText(step.body).length).toBeGreaterThan(0);
   }
   expect(current()).toBe("Share your needs");
-  expect(screen.getByText("Step 01 of 06")).toBeInTheDocument();
+  expect(stepLabel()).toBe("Step 01 of 06");
+});
+
+test("the step label's digits use the display numerals, not tabular figures", () => {
+  renderSteps();
+  const digits = [...document.querySelectorAll(".co-steps-of .co-num-inline")].map((item) => item.textContent);
+  expect(digits).toEqual(["01", "06"]);
 });
 
 test("selecting a step marks it current and shows its detail", () => {
@@ -54,11 +62,11 @@ test("selecting a step marks it current and shows its detail", () => {
   fireEvent.click(stepButton("Pick up to five"));
   expect(current()).toBe("Pick up to five");
   expect(stepButton("Share your needs")).not.toHaveAttribute("aria-current");
-  expect(screen.getByText("Step 03 of 06")).toBeInTheDocument();
+  expect(stepLabel()).toBe("Step 03 of 06");
   expect(screen.getByText("Then: Advisor review")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Next step" }));
   expect(current()).toBe("Advisor review");
-  expect(screen.getByText("Step 04 of 06")).toBeInTheDocument();
+  expect(stepLabel()).toBe("Step 04 of 06");
 });
 
 test("arrow keys move the selection and the focus", () => {

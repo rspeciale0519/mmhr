@@ -21,20 +21,30 @@ export function PageHero({
   );
 }
 
-/** Section heading used inside pages. */
+/**
+ * Section heading used inside pages. Its size comes from the shared type
+ * scale (styles.css), never a pixel size written here:
+ * - size "section" (the default): the section heading style, the same as
+ *   every other page's h2 (.co-section-title, 60px on a desktop);
+ * - size "card": the card title style (.co-card-title, 20 to 22px), for a
+ *   heading at the top of a card or a narrow side column, such as the
+ *   contact form card and the column beside it on /contact.
+ */
 export function SectionHead({
   eyebrow,
   title,
   sub,
+  size = "section",
 }: {
   eyebrow?: string;
   title: string;
   sub?: string;
+  size?: "section" | "card";
 }) {
   return (
     <div style={{ marginBottom: 24 }}>
       {eyebrow ? <div className="co-lbl">{eyebrow}</div> : null}
-      <h2 className="co-pt" style={{ fontSize: 44 }}>{title}</h2>
+      <h2 className={size === "card" ? "co-card-title" : "co-section-title"}>{title}</h2>
       {sub ? <p className="co-ps">{sub}</p> : null}
     </div>
   );
@@ -54,7 +64,9 @@ export function CTA({
 }) {
   return (
     <section className="co-final">
-      <h2 style={{ fontSize: 64 }}>{title}</h2>
+      {/* .co-final h2 (styles.css) sets the shared closing size, the same
+          as every other page's closing heading. */}
+      <h2>{title}</h2>
       <div>
         <p>{body}</p>
         <div className="co-ctas">

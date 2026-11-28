@@ -1,29 +1,38 @@
 import { describe, expect, test } from "vitest";
 
-import { JUMP_POINT, activeStepAt, jumpTarget, progressFromSteps, radiusFor, sampleBoard, sceneAt, stillProgress } from "./story-scene";
+import { SETTLE, activeStepAt, jumpTarget, radiusFor, sampleBoard, sceneAt, stillProgress, storyProgress } from "./story-scene";
 
 /** The tagged providers (the five contenders) at one moment. */
 const tags = (progress: number) => sceneAt(progress).providers.flatMap((p) => (p.tag ? [p.tag] : []));
 
 describe("reading progress from the step positions", () => {
-  // Three steps, 100px tall, one after another, starting 200px down.
+  // Three steps, 100px tall, one after another, starting 200px down. The
+  // anchor (the sticky stage's top edge) is the line the steps line up with.
   const steps = [
     { top: 200, bottom: 300 },
     { top: 300, bottom: 400 },
     { top: 400, bottom: 500 },
   ];
 
-  test("is 0 above the first step and the step count below the last", () => {
-    expect(progressFromSteps(steps, 150)).toBe(0);
-    expect(progressFromSteps(steps, 520)).toBe(3);
-    expect(progressFromSteps([], 100)).toBe(0);
+  test("a step lined up with the anchor shows that step's settled picture", () => {
+    expect(storyProgress(steps, 200)).toBeCloseTo(SETTLE);
+    expect(storyProgress(steps, 300)).toBeCloseTo(1 + SETTLE);
+    expect(storyProgress(steps, 400)).toBeCloseTo(2 + SETTLE);
+    expect(SETTLE).toBe(stillProgress(0));
   });
 
-  test("is the step plus how far through it the reading line is", () => {
-    expect(progressFromSteps(steps, 200)).toBe(0);
-    expect(progressFromSteps(steps, 250)).toBe(0.5);
-    expect(progressFromSteps(steps, 325)).toBe(1.25);
-    expect(progressFromSteps(steps, 490)).toBeCloseTo(2.9);
+  test("moves evenly with the scroll in between, with no jump at a step edge", () => {
+    expect(storyProgress(steps, 250)).toBeCloseTo(0.5 + SETTLE);
+    expect(storyProgress(steps, 299.9)).toBeCloseTo(storyProgress(steps, 300), 2);
+    // The next step's change starts when its top is SETTLE of a step below the anchor.
+    expect(storyProgress(steps, 220)).toBeCloseTo(1);
+  });
+
+  test("counts down to 0 before the first step and stops at the step count", () => {
+    expect(storyProgress(steps, 150)).toBeCloseTo(SETTLE - 0.5);
+    expect(storyProgress(steps, 100)).toBe(0);
+    expect(storyProgress(steps, 520)).toBe(3);
+    expect(storyProgress([], 100)).toBe(0);
   });
 
   test("names the active step, never past the last one", () => {
@@ -86,33 +95,35 @@ describe("the story scene", () => {
 });
 
 describe("the step rail's jump target", () => {
-  // Three steps on the page, 400px tall, starting at 1000px; the page is
-  // scrolled to 600px, so they are 400px, 800px, 1200px from the window top.
-  const pageTops = [1000, 1400, 1800];
+  // Six steps on the page with different heights (a long step, a short
+  // last one), starting at 1000px; the page is scrolled to 600px. The
+  // anchor is the sticky stage's top edge, 96px down the window.
+  const heights = [648, 700, 648, 820, 648, 600];
+  const pageTops = heights.map((_, index) => 1000 + heights.slice(0, index).reduce((sum, h) => sum + h, 0));
   const scrollY = 600;
-  const line = 630;
-  const rects = (scroll: number) => pageTops.map((top) => ({ top: top - scroll, bottom: top - scroll + 400 }));
+  const anchor = 96;
+  const rects = (scroll: number) => pageTops.map((top, index) => ({ top: top - scroll, bottom: top - scroll + heights[index] }));
 
-  test("lands the reading line JUMP_POINT of the way through the chosen step", () => {
-    for (const index of [0, 1, 2]) {
-      const target = jumpTarget(rects(scrollY), index, line, scrollY);
-      expect(progressFromSteps(rects(target), line)).toBeCloseTo(index + JUMP_POINT);
+  test("puts the chosen step's top edge exactly level with the stage top", () => {
+    for (let index = 0; index < 6; index += 1) {
+      const target = jumpTarget(rects(scrollY), index, anchor, scrollY);
+      expect(rects(target)[index].top).toBe(anchor);
     }
   });
 
-  test("lands after the step's change has settled, inside the same step", () => {
+  test("lands on the step's settled picture, inside the same step", () => {
     for (let index = 0; index < 6; index += 1) {
-      expect(activeStepAt(index + JUMP_POINT)).toBe(index);
-      // The picture at the landing point is the settled picture of the step.
-      expect(sceneAt(index + JUMP_POINT).providers.map((p) => p.tag?.name)).toEqual(
-        sceneAt(stillProgress(index)).providers.map((p) => p.tag?.name),
-      );
+      const target = jumpTarget(rects(scrollY), index, anchor, scrollY);
+      const progress = storyProgress(rects(target), anchor);
+      expect(progress).toBeCloseTo(stillProgress(index));
+      expect(activeStepAt(progress)).toBe(index);
+      expect(sceneAt(progress)).toEqual(sceneAt(stillProgress(index)));
     }
   });
 
   test("never asks for a negative scroll, and stays put for a missing step", () => {
-    expect(jumpTarget([{ top: 10, bottom: 100 }], 0, 630, 0)).toBe(0);
-    expect(jumpTarget(rects(scrollY), 9, line, scrollY)).toBe(scrollY);
+    expect(jumpTarget([{ top: 10, bottom: 100 }], 0, anchor, 0)).toBe(0);
+    expect(jumpTarget(rects(scrollY), 9, anchor, scrollY)).toBe(scrollY);
   });
 });
 

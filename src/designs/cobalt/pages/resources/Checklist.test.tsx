@@ -69,6 +69,24 @@ describe("Checklist", () => {
     expect(screen.getByRole("status")).toHaveTextContent(`1 of ${total} done`);
   });
 
+  test("puts the progress bar in its sticky box above the list, and numbers steps in display figures", () => {
+    const { container } = render(<Checklist steps={checklistSteps} />);
+    // The bar sits inside the sticky wrapper, which comes before the list
+    // (so it takes its own space above the first row, never on top of it).
+    const pin = container.querySelector(".co-res-pin");
+    expect(pin?.querySelector(".co-res-prog")).not.toBeNull();
+    expect(pin?.nextElementSibling).toBe(container.querySelector(".co-res-steps"));
+    // Step numbers use the shared thin display numerals (owner's item 10),
+    // still hidden from screen readers (the checkbox names the step).
+    const numbers = container.querySelectorAll(".co-res-n");
+    expect(numbers).toHaveLength(total);
+    for (const number of numbers) {
+      expect(number).toHaveClass("co-num", "co-num-sm");
+      expect(number).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(numbers[0]).toHaveTextContent("01");
+  });
+
   test("ignores stored ids that are not steps any more", () => {
     window.localStorage.setItem(CHECKLIST_KEY, JSON.stringify(["gone", stepId(checklistSteps[4].title)]));
     render(<Checklist steps={checklistSteps} />);

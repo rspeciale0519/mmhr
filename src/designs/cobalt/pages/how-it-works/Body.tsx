@@ -17,7 +17,8 @@ import "./how-it-works.css";
  * and renders this, so all page content lives here.
  *
  * Sections, in order:
- * 1. Hero: the page's one h1 and a direct answer to "how does it work?".
+ * 1. Hero: the page's one h1 and a direct answer to "how does it work?",
+ *    with a compact list of the six steps beside it on wide screens.
  * 2. The six steps as a scroll story (StepStory.tsx): each step says what
  *    you do, what MMHR does, and what you get, beside a picture of it.
  * 3. What "masked" means and when names appear (after you pick, at the
@@ -33,8 +34,9 @@ import "./how-it-works.css";
  * Motion and things to try (all from the toolkit in ../../motion, all with
  * a still version for reduced motion):
  * - Hero buttons lean toward the mouse (Magnetic).
- * - The step story: a 3D stage that follows the scroll, leans toward the
- *   mouse, and has a step rail with previous / next (StepStory.tsx).
+ * - The step story: a 3D stage that follows the scroll (the box stays
+ *   still; its camera leans toward the mouse), and a step rail with
+ *   previous / next that lines each step up with the stage (StepStory.tsx).
  * - Masking: a hands-on sample comparison (MaskDemo.tsx) over drifting
  *   decorative shapes (Parallax).
  * - Paragraphs and cards arrive one after another as they scroll in
@@ -44,20 +46,39 @@ import "./how-it-works.css";
 export function HowItWorksBody() {
   return (
     <>
-      <PageHero
-        title="How MatchMaker HR works"
-        lede="You answer one needs list. MMHR scores every matching option against it with provider names masked. You pick up to five on fit, see their names at your advisor review, and MMHR sends one approved RFP to each. You sign directly with the provider you choose."
-        actions={
-          <>
-            <Magnetic>
-              <Link className="co-btn co-btn-p" href="/sign-up">Start your needs list</Link>
-            </Magnetic>
-            <Magnetic>
-              <Link className="co-btn co-btn-g" href="#steps">Read the six steps</Link>
-            </Magnetic>
-          </>
-        }
-      />
+      {/* The hero, and on wide screens a compact list of the six steps
+          beside it (how-it-works.css), so the right half of the first
+          screen previews the journey instead of sitting empty. Each row
+          jumps to its step. */}
+      <div className="co-hiw-top">
+        <PageHero
+          title="How MatchMaker HR works"
+          lede="You answer one needs list. MMHR scores every matching option against it with provider names masked. You pick up to five on fit, see their names at your advisor review, and MMHR sends one approved RFP to each. You sign directly with the provider you choose."
+          actions={
+            <>
+              <Magnetic>
+                <Link className="co-btn co-btn-p" href="/sign-up">Start your needs list</Link>
+              </Magnetic>
+              <Magnetic>
+                <Link className="co-btn co-btn-g" href="#steps">Read the six steps</Link>
+              </Magnetic>
+            </>
+          }
+        />
+        {/* co-enter: rises in on load, just after the hero's own buttons. */}
+        <nav aria-label="The six steps" className="co-hiw-glance co-enter" style={{ ["--co-delay" as string]: "460ms" }}>
+          <ol>
+            {journeySteps.map((step) => (
+              <li key={step.n}>
+                <a href={`#step-${step.n}`}>
+                  <span className="co-num co-num-sm">{step.n}</span>
+                  <span className="co-hiw-glance-t">{step.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
 
       <PageSection
         id="steps"
