@@ -16,7 +16,8 @@ import { SplitText } from "../motion/SplitText";
  *   />
  *
  * Styles: `.co-page-hero` in src/designs/cobalt/pages.css. The title reuses
- * `.co-pt` and the lede `.co-lede` from styles.css; `actions` sits in the
+ * `.co-pt` (the shared page-title size, --co-fs-title) and the lede
+ * `.co-lede` (--co-fs-lede) from styles.css; `actions` sits in the
  * existing `.co-ctas` row, so pass `co-btn` links straight in (wrap the main
  * one in `<Magnetic>` from ../motion for the pull toward the mouse).
  *

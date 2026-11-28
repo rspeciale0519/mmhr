@@ -54,7 +54,19 @@ html.co:has(.co-nav) {
 /* Page pills: a hover tint and a visible keyboard focus ring. Neither moves
    the link. */
 .co-pills a {
+  position: relative;
   transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+/* Tap targets: every menu link and button is at least 44px tall to a
+   finger or mouse. The pills stay 37px to the eye: an invisible layer
+   reaches 4px above and below each one, so the clickable area is 45px. */
+.co-pills a::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.co-nav .co-btn-s {
+  height: 44px;
 }
 .co-pills a:hover:not([aria-current="page"]) {
   background: rgba(255, 255, 255, 0.7);
@@ -324,7 +336,7 @@ html.co:has(.co-nav) {
   margin: 14px 0 0;
   color: var(--co-ink2);
   max-width: 400px;
-  font-size: 14px;
+  font-size: var(--co-fs-body-sm);
   line-height: 1.55;
 }
 .co-foot-links {
@@ -339,7 +351,6 @@ html.co:has(.co-nav) {
   padding: 0;
   display: grid;
   align-content: start;
-  gap: 2px;
 }
 /* ".co-foot" in the selectors below outranks the styles.css rule that makes
    every link inherit its parent's color. */
@@ -348,9 +359,11 @@ html.co:has(.co-nav) {
 }
 .co-foot .co-foot-links a {
   position: relative;
-  display: inline-block;
-  padding: 6px 0;
-  font-size: 14.5px;
+  /* 44px tall rows: a comfortable tap target for every footer link. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
   color: var(--co-ink2);
   transition: color 0.2s ease-out;
 }
@@ -360,7 +373,7 @@ html.co:has(.co-nav) {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4px;
+  bottom: 10px;
   height: 1.5px;
   border-radius: 2px;
   background: currentColor;
@@ -394,10 +407,13 @@ html.co:has(.co-nav) {
 }
 
 /* ---- Shared page blocks (src/designs/cobalt/pages/) ---------------------- */
+/* Sizes and gaps come from the type and spacing scale at the top of
+   styles.css (--co-fs-*, --co-gap-*), so every page shares them. */
 
-/* PageHero: the page's h1 (.co-pt) and lede (.co-lede), left-aligned. */
+/* PageHero: the page's h1 (.co-pt) and lede (.co-lede), left-aligned.
+   28px under the menu on a phone, 56px on a desktop. */
 .co-page-hero {
-  padding: 56px 0 0;
+  padding: clamp(1.75rem, 1.1rem + 2.67vw, 3.5rem) 0 0;
   max-width: 920px;
 }
 .co-page-hero .co-lede {
@@ -405,21 +421,17 @@ html.co:has(.co-nav) {
   max-width: 680px;
 }
 
-/* PageSection: a smaller step of the home page's .co-sech heading row. */
+/* PageSection: the section gap above, then the .co-sech heading row from
+   styles.css (heading left, intro right, intro level with the heading's
+   last line) and the section's content. */
 .co-page-sec {
-  padding: 104px 0 0;
+  padding: var(--co-gap-section) 0 0;
 }
-.co-page-sec .co-sech {
-  margin-bottom: 36px;
-}
-.co-page-sec .co-sech h2 {
-  font-size: 56px;
-  line-height: 0.96;
-}
-/* Running text inside a section, kept to a readable line length. */
+/* Running text inside a section, kept to a readable line length (about
+   65 to 70 characters). */
 .co-page-copy {
   max-width: 680px;
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   line-height: 1.6;
   color: var(--co-ink2);
 }
@@ -431,46 +443,50 @@ html.co:has(.co-nav) {
    motion/Accordion.tsx; its styles are in motion/motion-kit.css). One
    column, because an opening row would leave a gap beside it in two. */
 .co-qa {
-  max-width: 880px;
   border-bottom: 1px solid var(--co-line);
 }
 .co-qa-item p {
   margin: 0;
   max-width: 64ch;
-  font-size: 16px;
+  font-size: var(--co-fs-body);
   line-height: 1.6;
   color: var(--co-ink2);
 }
-
-/* CtaBand: the home page's closing band (.co-final) one size down. */
-.co-page-final {
-  padding-top: 120px;
+/* A section that holds the questions (on every page that has them, the
+   home page too) is laid out in two columns on wide screens: its heading
+   and intro on the left (columns 1 to 5 of 12), one empty column as a
+   gutter, then the questions on the right (columns 7 to 12), both starting
+   at the same top. ":has(> .co-qa)" picks out
+   exactly those sections, so no page has to opt in. On narrower screens,
+   and in a browser without :has(), it stays one column: heading, then
+   questions. */
+@media (min-width: 900px) {
+  .co-page-sec:has(> .co-qa) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+  .co-page-sec:has(> .co-qa) > .co-sech {
+    grid-column: 1 / 6;
+    display: block;
+    margin: 0;
+  }
+  .co-page-sec:has(> .co-qa) > .co-sech h2 {
+    padding-right: 0;
+  }
+  .co-page-sec:has(> .co-qa) > .co-sech p {
+    margin: 20px 0 0;
+    max-width: 36ch;
+  }
+  .co-page-sec:has(> .co-qa) > .co-qa {
+    grid-column: 7 / 13;
+  }
 }
-.co-page-final h2 {
-  font-size: 88px;
-}
 
-@media (max-width: 600px) {
-  .co-page-hero {
-    padding-top: 28px;
-  }
-  .co-page-sec {
-    padding-top: 64px;
-  }
-  .co-page-sec .co-sech {
-    margin-bottom: 24px;
-  }
-  .co-page-sec .co-sech h2 {
-    font-size: 36px;
-  }
-  .co-page-final {
-    padding-top: 72px;
-  }
-  .co-page-final h2 {
-    font-size: 46px;
-  }
-}
-
+/* CtaBand: exactly the home page's closing band (.co-final in styles.css),
+   so every page ends at the same size and alignment. `.co-page-final` is
+   kept on CtaBand as a hook, with no size step of its own. */
 /* ---- Newsletter signup (chrome/NewsletterSignup.tsx) --------------------- */
 
 .co-news {

@@ -12,6 +12,13 @@
 .co ::selection {
   background: rgba(35, 64, 232, 0.22);
 }
+/* A cobalt keyboard focus ring on anything focusable that has no ring of
+   its own. :where() gives this zero specificity, so every component's own
+   focus style (and any component that draws a different ring) still wins. */
+:where(.co) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--co-cobalt);
+  outline-offset: 2px;
+}
 .co-btn:focus-visible,
 .co-need:focus-visible,
 button.co-brow:focus-visible {
@@ -239,11 +246,10 @@ button.co-brow:focus-visible {
   top: 0;
   padding: 2px 7px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
   color: #dfe5ff;
   background: rgba(13, 26, 74, 0.55);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
@@ -270,7 +276,7 @@ button.co-brow:focus-visible {
   position: absolute;
   left: 16px;
   bottom: 12px;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: rgba(255, 255, 255, 0.78);
 }
 
@@ -313,9 +319,6 @@ button.co-brow {
 /* The bar glides to its new length when the score changes. */
 .co-track i {
   transition: width 0.5s var(--co-ease);
-}
-.co-sc {
-  font-variant-numeric: tabular-nums;
 }
 .co-demo-empty {
   margin: 0;
@@ -445,11 +448,9 @@ button.co-brow {
     font-size: 13px;
   }
   .co-brow .co-n small {
-    font-size: 11.5px;
     white-space: nowrap;
   }
   .co-stage-tag {
-    font-size: 11px;
     padding: 1px 6px;
   }
 }

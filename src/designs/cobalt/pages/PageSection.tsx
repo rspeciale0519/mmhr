@@ -15,9 +15,14 @@ import { SplitText } from "../motion/SplitText";
  *     <p>...</p>
  *   </PageSection>
  *
- * Styles: `.co-page-sec` in src/designs/cobalt/pages.css. The heading row
- * reuses the 12-column `.co-sech` grid from styles.css at a smaller size.
- * Put plain text in `.co-page-copy` for a readable line length.
+ * Styles: `.co-page-sec` in src/designs/cobalt/pages.css (the shared
+ * section gap above it). The heading row is `.co-sech` from styles.css: the
+ * heading uses the shared section size (--co-fs-section), and the intro
+ * sits on the right, starting level with the heading's last line (it only
+ * ever grows downward). Put plain text in `.co-page-copy` for a readable
+ * line length. A section whose content is <QuestionsAndAnswers> switches
+ * to two columns on wide screens by itself: heading and intro on the
+ * left, questions on the right (pages.css).
  *
  * Motion: when the section scrolls into view its heading rises word by word
  * (SplitText) and the intro fades up just after. The content (`children`)

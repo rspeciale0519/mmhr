@@ -25,7 +25,11 @@ export type QuestionAndAnswer = {
  * the list scrolls into view.
  *
  * Use at most one of these per page: a page should describe one FAQPage.
- * Put it inside a <PageSection> so it has a section heading.
+ * Put it inside a <PageSection> so it has a section heading, as the
+ * section's only content. On wide screens that section then lays out in
+ * two columns by itself (pages.css, `.co-page-sec:has(> .co-qa)`): the
+ * heading and intro on the left, the questions on the right. On phones it
+ * is one column.
  *
  * Styles: `.co-qa` in src/designs/cobalt/pages.css, rows in motion-kit.css.
  */

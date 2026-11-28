@@ -13,7 +13,64 @@
   --co-btn-end: #1730c9;
   --co-on-primary: #ffffff;
   --co-font: var(--font-mona), system-ui, sans-serif;
+
+  /* ---- Type scale -------------------------------------------------------
+     One set of sizes for the whole public site. Use these variables instead
+     of writing pixel sizes, so the same role looks the same on every page.
+     Each size is fluid: clamp(smallest, preferred, largest). The middle
+     value grows with the window width (vw), and the outer two stop it at a
+     phone size (about 390px wide) and a desktop size (about 1440px wide).
+     The comments give the size at those two widths: phone -> desktop. */
+  /* Home page hero headline only (the biggest type on the site). 54 -> 96px.
+     Capped at 6rem so it never pushes the demo below the first screen. */
+  --co-fs-display: clamp(3.375rem, 2.4rem + 4vw, 6rem);
+  /* Every other page's h1 (PageHero, .co-pt). 44 -> 80px. */
+  --co-fs-title: clamp(2.75rem, 1.9rem + 3.43vw, 5rem);
+  /* The closing call to action at the bottom of a page (.co-final, CtaBand).
+     Same step as the page title, so every page ends at one size. 44 -> 80px. */
+  --co-fs-closing: var(--co-fs-title);
+  /* Every section heading (h2), on every page. 36 -> 60px. */
+  --co-fs-section: clamp(2.25rem, 1.69rem + 2.29vw, 3.75rem);
+  /* Every card title (h3 in a card or tile). 20 -> 22px. Use .co-card-title. */
+  --co-fs-card: clamp(1.25rem, 1.16rem + 0.38vw, 1.375rem);
+  /* Big thin display numerals (step numbers, counters). 44 -> 64px. Use .co-num. */
+  --co-fs-num: clamp(2.75rem, 2.2rem + 2.3vw, 4rem);
+  /* Smaller display numerals, for numbers beside a row title. 28 -> 36px.
+     Use .co-num .co-num-sm. */
+  --co-fs-num-sm: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  /* The sentence under a page title (.co-lede). 17 -> 20px. */
+  --co-fs-lede: clamp(1.0625rem, 0.99rem + 0.29vw, 1.25rem);
+  /* Running text: section intros, paragraphs, answers. 16 -> 17px. */
+  --co-fs-body: clamp(1rem, 0.96rem + 0.19vw, 1.0625rem);
+  /* Card body text and other short supporting sentences. Always 16px, the
+     smallest size for anything read as a sentence. */
+  --co-fs-body-sm: 1rem;
+  /* Labels, chips, captions, small meta text. Always 13px, the smallest
+     size on the site. */
+  --co-fs-label: 0.8125rem;
+  /* Line heights for large headings (display and title, then section). */
+  --co-lh-display: 0.92;
+  --co-lh-heading: 0.96;
+  /* Letter spacing for large headings. -0.04em is as tight as type goes on
+     this site; tighter makes letters touch at display sizes. */
+  --co-track-display: -0.04em;
+
+  /* ---- Spacing scale ----------------------------------------------------- */
+  /* Space between two sections of a page. 72 -> 120px. */
+  --co-gap-section: clamp(4.5rem, 3.4rem + 4.57vw, 7.5rem);
+  /* Space between a section heading row and the content under it. Much
+     smaller than the section gap, so a heading sits with its own content.
+     24 -> 36px. */
+  --co-gap-heading: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  /* Inner padding of a card or tile. 20 -> 28px. */
+  --co-pad-card: clamp(1.25rem, 1.064rem + 0.762vw, 1.75rem);
+
   font-family: var(--co-font);
+  /* Browser-drawn details in the Cobalt colors: the text cursor, checkbox
+     and radio ticks, and the page scrollbar. */
+  caret-color: var(--co-cobalt);
+  accent-color: var(--co-cobalt);
+  scrollbar-color: rgba(13, 26, 74, 0.32) transparent;
   font-stretch: 100%;
   color: var(--co-navy);
   background: linear-gradient(180deg, #f4f7ff 0, #eaf0ff 40%, #e4ecff 100%);
@@ -49,6 +106,74 @@ html.co body {
 }
 .co button {
   font-family: inherit;
+}
+/* Headings wrap into lines of even length instead of leaving one word
+   alone on the last line; paragraphs avoid a single-word last line.
+   :where() keeps these at zero specificity, so any page rule still wins.
+   Browsers without text-wrap support simply wrap as usual. */
+:where(.co) :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+:where(.co) :where(p, li, dd) {
+  text-wrap: pretty;
+}
+/* Underlined links keep the line clear of the letters' descenders. */
+:where(.co) a {
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Shared type classes (see the type scale at the top of this file) ---
+   Apply these instead of writing a heading style by hand.
+
+   .co-section-title: a section heading (h2) that is not inside a .co-sech
+   row, for example a heading inside a band or a two-column block. */
+.co-section-title {
+  font-stretch: 125%;
+  font-weight: 780;
+  font-size: var(--co-fs-section);
+  line-height: var(--co-lh-heading);
+  letter-spacing: var(--co-track-display);
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+/* .co-card-title: the one card title style (h3 in any card, tile or step). */
+.co-card-title {
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+/* .co-num: the thin cobalt display numerals (step numbers, big counts).
+   Add .co-num-sm for a number that sits beside a row title, or
+   .co-num-inline for a number inside a label ("Step 02 of 06"), where
+   hairline strokes would be too thin to read.
+   Never add `font-variant-numeric: tabular-nums` to a number shown to
+   visitors: in Mona Sans the tabular figures are a different, monospaced
+   design with slashed zeros. To stop a changing number from shifting the
+   text beside it, give its box a fixed min-width instead (for example
+   `min-width: 2ch`). */
+.co-num {
+  font-stretch: 125%;
+  font-weight: 250;
+  font-size: var(--co-fs-num);
+  letter-spacing: var(--co-track-display);
+  line-height: 1;
+  color: var(--co-cobalt);
+  display: block;
+}
+.co-num-sm {
+  font-size: var(--co-fs-num-sm);
+}
+.co-num-inline {
+  display: inline;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: inherit;
+  color: inherit;
 }
 .co-skip {
   position: absolute;
@@ -121,6 +246,8 @@ html.co body {
   align-items: center;
   gap: 10px;
   color: var(--co-navy);
+  /* A 44px tall link, the smallest comfortable tap target. */
+  min-height: 44px;
 }
 .co-brand i {
   width: 22px;
@@ -247,9 +374,9 @@ a.co-btn-p:active,
 .co-h1 {
   font-stretch: 125%;
   font-weight: 820;
-  font-size: 148px;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
+  font-size: var(--co-fs-display);
+  line-height: var(--co-lh-display);
+  letter-spacing: var(--co-track-display);
   margin: 0 0 0 -6px;
   max-width: 100%;
   overflow-wrap: break-word;
@@ -258,7 +385,7 @@ a.co-btn-p:active,
   display: block;
   font-style: normal;
   font-weight: 230;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   color: var(--co-cobalt);
 }
 .co-hero-meta {
@@ -304,7 +431,7 @@ a.co-btn-p:active,
   flex: 1 1 12rem;
 }
 .co-lede {
-  font-size: 20px;
+  font-size: var(--co-fs-lede);
   line-height: 1.5;
   color: var(--co-ink2);
   margin: 0;
@@ -348,7 +475,7 @@ a.co-btn-p:active,
 .co-brow .co-n small {
   display: block;
   font-weight: 400;
-  font-size: 12.5px;
+  font-size: var(--co-fs-label);
   color: var(--co-mute);
 }
 .co-track {
@@ -378,7 +505,7 @@ a.co-btn-p:active,
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 12px;
+  font-size: var(--co-fs-label);
   font-weight: 600;
   color: #fff;
 }
@@ -398,32 +525,52 @@ a.co-btn-p:active,
   border-top: 1px solid var(--co-line);
 }
 .co-sec {
-  padding: 140px 0 0;
+  padding: var(--co-gap-section) 0 0;
 }
+/* A section's heading row: the h2 on the left (8 of 12 columns), an
+   optional intro paragraph on the right (4 columns).
+
+   The intro always starts level with the heading's LAST line, whatever the
+   heading's length: one-line headings get the intro beside them, and a
+   two- or three-line heading gets it beside its final line. A long intro
+   grows downward, never up past the heading's top.
+   How: the intro sits in a second grid row, under the heading, and a
+   negative top margin of exactly one heading line pulls it back up beside
+   that last line. The second row only grows by whatever part of the intro
+   reaches below the heading, so the content after the row never overlaps.
+   --co-sech-fs is the heading size; a page that changes the h2 size must
+   set --co-sech-fs on the .co-sech row instead, so the pull-up still
+   matches one line. */
 .co-sech {
+  --co-sech-fs: var(--co-fs-section);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 24px;
-  margin-bottom: 56px;
-  align-items: end;
+  column-gap: 24px;
+  margin-bottom: var(--co-gap-heading);
+  align-items: start;
   min-width: 0;
 }
 .co-sech h2 {
   grid-column: 1 / 9;
+  grid-row: 1;
+  /* Room on the right so a long one-line heading never runs up against
+     the intro: the heading wraps (evenly, text-wrap: balance) first. */
+  padding-right: clamp(0.5rem, 3vw, 2.5rem);
   font-stretch: 125%;
   font-weight: 780;
-  font-size: 84px;
-  line-height: 0.92;
-  letter-spacing: -0.05em;
+  font-size: var(--co-sech-fs);
+  line-height: var(--co-lh-heading);
+  letter-spacing: var(--co-track-display);
   margin: 0;
   max-width: 100%;
   overflow-wrap: break-word;
 }
 .co-sech p {
   grid-column: 9 / 13;
+  grid-row: 2;
+  margin: calc(var(--co-sech-fs) * var(--co-lh-heading) * -1) 0 0;
   color: var(--co-ink2);
-  font-size: 17px;
-  margin: 0;
+  font-size: var(--co-fs-body);
 }
 .co-six {
   display: grid;
@@ -435,28 +582,22 @@ a.co-btn-p:active,
   border-top: 2px solid var(--co-navy);
   padding-top: 18px;
 }
-.co-num {
-  font-stretch: 125%;
-  font-weight: 250;
-  font-size: 64px;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  color: var(--co-cobalt);
-  display: block;
-}
 .co-six h3 {
-  font-weight: 650;
-  font-size: 17px;
+  /* The card title style (.co-card-title). */
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: var(--co-fs-card);
+  letter-spacing: -0.02em;
   margin: 22px 0 6px;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .co-six p {
-  font-size: 14.5px;
+  font-size: var(--co-fs-body-sm);
   color: var(--co-mute);
   margin: 0;
 }
 .co-blue {
-  margin-top: 140px;
+  margin-top: var(--co-gap-section);
   position: relative;
   border-radius: 40px;
   overflow: hidden;
@@ -470,9 +611,9 @@ a.co-btn-p:active,
 .co-blue h2 {
   font-stretch: 125%;
   font-weight: 780;
-  font-size: 96px;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
+  font-size: var(--co-fs-section);
+  line-height: var(--co-lh-heading);
+  letter-spacing: var(--co-track-display);
   max-width: min(980px, 100%);
   position: relative;
   margin: 0;
@@ -487,23 +628,24 @@ a.co-btn-p:active,
   min-width: 0;
 }
 .co-rule {
-  padding: 30px;
+  padding: var(--co-pad-card);
   border-radius: 24px;
   background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
   backdrop-filter: blur(10px);
 }
 .co-rule h3 {
-  font-stretch: 120%;
+  /* The card title style (.co-card-title), close under the icon. */
+  font-stretch: 115%;
   font-weight: 700;
-  font-size: 30px;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  margin: 60px 0 12px;
+  font-size: var(--co-fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 24px 0 10px;
 }
 .co-rule p {
   color: rgba(255, 255, 255, 0.82);
-  font-size: 15.5px;
+  font-size: var(--co-fs-body-sm);
   margin: 0;
 }
 .co-ic {
@@ -516,30 +658,41 @@ a.co-btn-p:active,
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
 }
 .co-final {
-  padding: 140px 0 40px;
+  /* The closing call to action, the same on every page (the home page's
+     own markup and CtaBand both use it): heading on the left (8 of 12
+     columns), one sentence and the button on the right. Like a section
+     heading row (.co-sech), the sentence starts level with the heading's
+     last line and the pair only ever grows downward, so there is never an
+     empty area above the button. --co-final-fs is the heading size. */
+  --co-final-fs: var(--co-fs-closing);
+  padding: var(--co-gap-section) 0 40px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 24px;
-  align-items: end;
+  column-gap: 24px;
+  align-items: start;
   min-width: 0;
 }
 .co-final h2 {
   grid-column: 1 / 9;
+  grid-row: 1;
+  padding-right: clamp(0.5rem, 3vw, 2.5rem);
   font-stretch: 125%;
   font-weight: 820;
-  font-size: 120px;
-  line-height: 0.88;
-  letter-spacing: -0.055em;
+  font-size: var(--co-final-fs);
+  line-height: var(--co-lh-display);
+  letter-spacing: var(--co-track-display);
   margin: 0;
   max-width: 100%;
   overflow-wrap: break-word;
 }
 .co-final > div {
   grid-column: 9 / 13;
+  grid-row: 2;
+  margin-top: calc(var(--co-final-fs) * var(--co-lh-display) * -1);
 }
 .co-final p {
   color: var(--co-ink2);
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   margin: 0 0 24px;
 }
 /* Footer frame. The columns inside it are laid out in pages.css. */
@@ -565,16 +718,16 @@ a.co-btn-p:active,
 .co-pt {
   font-stretch: 125%;
   font-weight: 800;
-  font-size: 76px;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  font-size: var(--co-fs-title);
+  letter-spacing: var(--co-track-display);
+  line-height: var(--co-lh-display);
   margin: 0;
   max-width: 100%;
   overflow-wrap: break-word;
 }
 .co-ps {
   color: var(--co-ink2);
-  font-size: 17px;
+  font-size: var(--co-fs-body);
   margin-top: 14px;
   max-width: 600px;
 }
@@ -654,7 +807,7 @@ a.co-btn-p:active,
   font-stretch: 125%;
   font-weight: 800;
   font-size: 54px;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   line-height: 1;
 }
 .co-meter {
@@ -695,7 +848,7 @@ a.co-btn-p:active,
   font-weight: 250;
   font-size: 132px;
   line-height: 0.85;
-  letter-spacing: -0.06em;
+  letter-spacing: var(--co-track-display);
   color: var(--co-cobalt);
 }
 .co-numin span {
@@ -781,7 +934,7 @@ a.co-btn-p:active,
 }
 .co-live .co-big {
   font-size: 96px;
-  letter-spacing: -0.06em;
+  letter-spacing: var(--co-track-display);
   line-height: 0.9;
   color: var(--co-cobalt);
 }
@@ -880,7 +1033,7 @@ a.co-btn-p:active,
 }
 .co-cr .co-sc {
   font-size: 34px;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
 }
 .co-cr.co-sel {
   background: linear-gradient(90deg, rgba(35, 64, 232, 0.07), rgba(35, 64, 232, 0));
@@ -977,7 +1130,7 @@ a.co-btn-p:active,
   font-stretch: 125%;
   font-weight: 250;
   font-size: 34px;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--co-track-display);
   line-height: 1;
   color: var(--co-cobalt);
 }
@@ -1222,20 +1375,15 @@ a.co-btn-p:active,
   }
   .co-hero-meta span {
     grid-column: span 1;
-    font-size: 12.5px;
+    font-size: var(--co-fs-label);
   }
   .co-h1 {
-    font-size: 58px;
-    line-height: 0.92;
     margin: 0;
   }
   .co-board-wrap {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
     margin-top: 30px;
-  }
-  .co-lede {
-    font-size: 17px;
   }
   .co-fee-note {
     margin-top: 24px;
@@ -1267,57 +1415,49 @@ a.co-btn-p:active,
     align-items: flex-start;
     gap: 10px;
   }
-  .co-sec {
-    padding: 80px 0 0;
-  }
+  /* Phones: the intro goes under the heading instead of beside it. */
   .co-sech {
     grid-template-columns: 1fr;
-    margin-bottom: 30px;
   }
   .co-sech h2,
   .co-sech p {
     grid-column: 1;
+    grid-row: auto;
+    padding-right: 0;
   }
-  .co-sech h2 {
-    font-size: 46px;
+  .co-sech p {
+    margin-top: 16px;
   }
   .co-six {
     grid-template-columns: 1fr 1fr;
     gap: 24px 16px;
   }
-  .co-num {
-    font-size: 44px;
-  }
   .co-six h3 {
     margin-top: 14px;
-    font-size: 15.5px;
   }
   .co-blue {
-    margin-top: 80px;
     padding: 44px 22px;
     border-radius: 28px;
-  }
-  .co-blue h2 {
-    font-size: 40px;
   }
   .co-rules3 {
     grid-template-columns: 1fr;
     margin-top: 30px;
   }
   .co-rule h3 {
-    margin-top: 30px;
-    font-size: 26px;
+    margin-top: 20px;
   }
+  /* Phones: the sentence and button go under the heading. */
   .co-final {
     grid-template-columns: 1fr;
-    padding-top: 80px;
   }
   .co-final h2,
   .co-final > div {
     grid-column: 1;
+    grid-row: auto;
+    padding-right: 0;
   }
-  .co-final h2 {
-    font-size: 60px;
+  .co-final > div {
+    margin-top: 24px;
   }
   .co-appnav {
     height: 62px;
@@ -1332,12 +1472,7 @@ a.co-btn-p:active,
     padding: 30px 0 22px;
     gap: 16px;
   }
-  .co-pt {
-    font-size: 44px;
-  }
-  .co-ps {
-    font-size: 15.5px;
-  }
+
   .co-qg,
   .co-cg,
   .co-wg {

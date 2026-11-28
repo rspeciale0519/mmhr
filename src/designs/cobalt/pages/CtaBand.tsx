@@ -18,8 +18,11 @@ import { SplitText } from "../motion/SplitText";
  *     body="Free for buyers. You sign directly with the provider you choose."
  *   />
  *
- * Styles: reuses `.co-final` from styles.css (the home page's closing band)
- * with the `.co-page-final` size step from pages.css.
+ * Styles: `.co-final` from styles.css, the same closing band the home page
+ * uses, so every page ends at one size (--co-fs-closing) with the shared
+ * section gap above it. The sentence and button start level with the
+ * heading's last line, so there is no empty area above the button; on a
+ * phone they sit under the heading. `.co-page-final` is only a hook.
  *
  * Motion: the heading rises word by word as the band scrolls into view, the
  * sentence and button follow, and the button leans toward the mouse.

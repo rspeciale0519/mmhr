@@ -52,6 +52,12 @@ describe("QuestionsAndAnswers", () => {
     expect(screen.getByText(items[1]!.answer)).toBeVisible();
 
     const data = JSON.parse(container.querySelector('script[type="application/ld+json"]')?.textContent ?? "");
+    // pages.css lays a questions section out in two columns with
+    // `.co-page-sec:has(> .co-qa)`, so the list must stay a direct child.
+    const { container: section } = render(
+      <PageSection id="questions" title="Questions"><QuestionsAndAnswers items={items} /></PageSection>,
+    );
+    expect(section.querySelector(".co-page-sec > .co-qa")).not.toBeNull();
     expect(data).toEqual({
       "@context": "https://schema.org",
       "@type": "FAQPage",
