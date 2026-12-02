@@ -20,9 +20,9 @@ import { SplitText } from "../motion/SplitText";
  * heading uses the shared section size (--co-fs-section), and the intro
  * sits on the right, starting level with the heading's last line (it only
  * ever grows downward). Put plain text in `.co-page-copy` for a readable
- * line length. A section whose content is <QuestionsAndAnswers> switches
- * to two columns on wide screens by itself: heading and intro on the
- * left, questions on the right (pages.css).
+ * line length. A section whose content is <QuestionsAndAnswers> keeps this
+ * same heading row on top; the questions then fill the full width below it,
+ * in two columns on wide screens (QuestionsAndAnswers.tsx, pages.css).
  *
  * Motion: when the section scrolls into view its heading rises word by word
  * (SplitText) and the intro fades up just after. The content (`children`)

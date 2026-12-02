@@ -439,48 +439,40 @@ html.co:has(.co-nav) {
   margin: 0 0 16px;
 }
 
-/* QuestionsAndAnswers: one column of expandable rows (AccordionItem in
-   motion/Accordion.tsx; its styles are in motion/motion-kit.css). One
-   column, because an opening row would leave a gap beside it in two. */
-.co-qa {
-  border-bottom: 1px solid var(--co-line);
-}
+/* QuestionsAndAnswers (pages/QuestionsAndAnswers.tsx): expandable rows
+   (AccordionItem in motion/Accordion.tsx; its styles are in
+   motion/motion-kit.css). The section's heading row (.co-sech) sits on top
+   as in every other section; the questions come below it, in two columns
+   (.co-qa-col) on wide screens. Every row draws its own top rule; the
+   bottom rule of each column is added here. */
 .co-qa-item p {
   margin: 0;
+  /* A readable line length: about 64 characters, under the 75ch limit. */
   max-width: 64ch;
   font-size: var(--co-fs-body);
   line-height: 1.6;
   color: var(--co-ink2);
 }
-/* A section that holds the questions (on every page that has them, the
-   home page too) is laid out in two columns on wide screens: its heading
-   and intro on the left (columns 1 to 5 of 12), one empty column as a
-   gutter, then the questions on the right (columns 7 to 12), both starting
-   at the same top. ":has(> .co-qa)" picks out
-   exactly those sections, so no page has to opt in. On narrower screens,
-   and in a browser without :has(), it stays one column: heading, then
-   questions. */
+/* Phones and small tablets: the two columns stack and read as one list, so
+   only the last column draws a bottom rule (two touching rules between the
+   columns would look like one thick line). */
+.co-qa-col:last-child {
+  border-bottom: 1px solid var(--co-line);
+}
+/* 900px and wider: two equal columns across the full content width, with
+   the shared heading gap (--co-gap-heading, 36px at 1440) between them.
+   They are two separate stacks, not CSS multi-column, so opening a row
+   only moves the rows under it in its own column. `align-items: start`
+   keeps each column its own height and both top rules on one line. */
 @media (min-width: 900px) {
-  .co-page-sec:has(> .co-qa) {
+  .co-qa {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--co-gap-heading);
     align-items: start;
   }
-  .co-page-sec:has(> .co-qa) > .co-sech {
-    grid-column: 1 / 6;
-    display: block;
-    margin: 0;
-  }
-  .co-page-sec:has(> .co-qa) > .co-sech h2 {
-    padding-right: 0;
-  }
-  .co-page-sec:has(> .co-qa) > .co-sech p {
-    margin: 20px 0 0;
-    max-width: 36ch;
-  }
-  .co-page-sec:has(> .co-qa) > .co-qa {
-    grid-column: 7 / 13;
+  .co-qa-col {
+    border-bottom: 1px solid var(--co-line);
   }
 }
 

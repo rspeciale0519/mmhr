@@ -6,7 +6,7 @@ import { CtaBand } from "./CtaBand";
 import { JsonLd, serializeJsonLd } from "./JsonLd";
 import { PageHero } from "./PageHero";
 import { PageSection } from "./PageSection";
-import { QuestionsAndAnswers } from "./QuestionsAndAnswers";
+import { QuestionsAndAnswers, splitIntoColumns } from "./QuestionsAndAnswers";
 import { ForProvidersBody } from "./for-providers/Body";
 import { HowItWorksBody } from "./how-it-works/Body";
 import { ResourcesBody } from "./resources/Body";
@@ -52,12 +52,6 @@ describe("QuestionsAndAnswers", () => {
     expect(screen.getByText(items[1]!.answer)).toBeVisible();
 
     const data = JSON.parse(container.querySelector('script[type="application/ld+json"]')?.textContent ?? "");
-    // pages.css lays a questions section out in two columns with
-    // `.co-page-sec:has(> .co-qa)`, so the list must stay a direct child.
-    const { container: section } = render(
-      <PageSection id="questions" title="Questions"><QuestionsAndAnswers items={items} /></PageSection>,
-    );
-    expect(section.querySelector(".co-page-sec > .co-qa")).not.toBeNull();
     expect(data).toEqual({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -67,6 +61,48 @@ describe("QuestionsAndAnswers", () => {
         acceptedAnswer: { "@type": "Answer", text: item.answer },
       })),
     });
+  });
+});
+
+describe("QuestionsAndAnswers columns", () => {
+  test("splits the list in half, left column first, the extra one on the left", () => {
+    expect(splitIntoColumns([1, 2, 3, 4, 5, 6, 7])).toEqual([[1, 2, 3, 4], [5, 6, 7]]);
+    expect(splitIntoColumns([1, 2, 3, 4, 5, 6])).toEqual([[1, 2, 3], [4, 5, 6]]);
+    expect(splitIntoColumns([1])).toEqual([[1], []]);
+    expect(splitIntoColumns([])).toEqual([[], []]);
+  });
+
+  test("renders two column stacks under the section heading, in reading order, with only the first question open", () => {
+    const seven = Array.from({ length: 7 }, (_, n) => ({ question: `Question ${n + 1}?`, answer: `Answer ${n + 1}.` }));
+    const { container } = render(
+      <PageSection id="questions" title="Questions" intro="Straight answers.">
+        <QuestionsAndAnswers items={seven} />
+      </PageSection>,
+    );
+    // The heading row comes first, then the questions box (not side by side),
+    // then the FAQPage data script.
+    const section = container.querySelector(".co-page-sec")!;
+    expect([...section.children].map((child) => child.className || child.tagName)).toEqual(["co-sech", "co-qa", "SCRIPT"]);
+    // Two separate columns: 4 questions on the left, 3 on the right.
+    const columns = [...container.querySelectorAll(".co-qa > .co-qa-col")];
+    expect(columns.map((column) => [...column.querySelectorAll("h3")].map((h) => h.textContent))).toEqual([
+      ["Question 1?", "Question 2?", "Question 3?", "Question 4?"],
+      ["Question 5?", "Question 6?", "Question 7?"],
+    ]);
+    // HTML order (which is the Tab order) runs down the left column, then the right.
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((button) => button.textContent)).toEqual(seven.map((item) => item.question));
+    expect(buttons.map((button) => button.getAttribute("aria-expanded"))).toEqual([
+      "true", "false", "false", "false", "false", "false", "false",
+    ]);
+    // Each button still controls its own answer panel.
+    for (const button of buttons) {
+      expect(document.getElementById(button.getAttribute("aria-controls")!)).not.toBeNull();
+    }
+    // One list of one question has no empty right column.
+    cleanup();
+    const { container: single } = render(<QuestionsAndAnswers items={seven.slice(0, 1)} />);
+    expect(single.querySelectorAll(".co-qa-col")).toHaveLength(1);
   });
 });
 

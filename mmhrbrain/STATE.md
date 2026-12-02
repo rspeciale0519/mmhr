@@ -1,6 +1,6 @@
 # MMHR — Current State
 
-Updated: 2026-11-28. Sizing, positioning and spacing polish (30 owner-approved items) added to public site PR 1 (PR #49) on `claude/project-thread-9rznrd`: one type and spacing scale, aligned step jumps, pinned checklist bar. Type check, lint, 5,788 unit tests, and build passed. See journal/2026-11-28.md.
+Updated: 2026-12-02. Questions sections on the public site (PR #49, `claude/project-thread-9rznrd`) now have the heading on top and the questions in two columns. Type check, lint, 5,790 unit tests, and build passed. See journal/2026-12-02.md.
 
 ## Public site (2026-11-25, owner decisions)
 - Menu pages: `/how-it-works`, `/why-its-free`, `/for-providers`, `/resources`. `/blog` and everything under `/resources/` stay blocked in `src/lib/launch-surface.ts` until built and approved. This replaces the "hide most public pages" part of the trim direction for these four pages only.
