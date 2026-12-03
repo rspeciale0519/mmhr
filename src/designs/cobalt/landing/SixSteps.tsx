@@ -19,6 +19,7 @@ export const STEP_MS = 5200;
  *   `aria-current="step"`. Arrow keys, Home and End move between steps.
  * - The panel under the row shows the selected step large, with a line
  *   drawing, "Step n of 06", what comes next, and previous/next buttons.
+ *   It is as wide as the row of six tiles (home.css lays out its inside).
  * - While the section is on screen, it moves on by itself every few seconds:
  *   a thin bar fills along the top of the selected tile and, when it is
  *   full (its CSS animation ends), the next step is selected. Pointing at
@@ -140,7 +141,16 @@ export function SixSteps({ steps }: { steps: readonly Step[] }) {
             </span>
             <p className="co-steps-title">{step.title}</p>
             <p className="co-steps-body">{step.body}</p>
-            {then ? <p className="co-steps-then">Then: {then.title}</p> : null}
+            {/* What comes next. It stays inside this live region, so it is
+                read out with the step as before. The label and the title get
+                their own spans only so the wide layout (home.css) can stack
+                them as a small "next up" block beside the arrows; on narrow
+                screens they still read as one line, "Then: <title>". */}
+            {then ? (
+              <p className="co-steps-then">
+                <span className="co-steps-then-label">Then:</span> <span className="co-steps-then-title">{then.title}</span>
+              </p>
+            ) : null}
           </div>
           <div className="co-steps-nav">
             <button aria-label="Previous step" className="co-steps-arrow" disabled={active === 0} onClick={() => choose(active - 1)} type="button">

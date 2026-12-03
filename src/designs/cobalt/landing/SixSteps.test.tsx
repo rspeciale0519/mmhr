@@ -63,7 +63,9 @@ test("selecting a step marks it current and shows its detail", () => {
   expect(current()).toBe("Pick up to five");
   expect(stepButton("Share your needs")).not.toHaveAttribute("aria-current");
   expect(stepLabel()).toBe("Step 03 of 06");
-  expect(screen.getByText("Then: Advisor review")).toBeInTheDocument();
+  // The "Then" line's label and title sit in their own spans (for the wide
+  // layout), so read the whole line's text rather than one text node.
+  expect(document.querySelector(".co-steps-then")?.textContent).toBe("Then: Advisor review");
   fireEvent.click(screen.getByRole("button", { name: "Next step" }));
   expect(current()).toBe("Advisor review");
   expect(stepLabel()).toBe("Step 04 of 06");

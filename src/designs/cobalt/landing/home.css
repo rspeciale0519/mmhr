@@ -390,14 +390,13 @@ section.co-hero {
   }
 }
 
-/* The detail panel under the row. The step text is short, so a full-width
-   panel left a wide empty band between the text and the arrows. The panel
-   spans four of the six step columns instead (the width of four tiles and
-   the three 24px gaps between them), so the arrows sit right after the
-   text and the panel's right edge lines up with the fourth tile. */
+/* The detail panel under the row. It is as wide as the row of six tiles
+   (no max-width), so its left and right edges line up with the first and
+   last tile. Three columns: the drawing, the step's text, the arrows at
+   the far right. On wide screens the text column splits in two so the
+   width is used (see "Wide screens" below). */
 .co-steps-detail {
   margin-top: var(--co-gap-heading);
-  max-width: max(calc((100% - 5 * 24px) * 4 / 6 + 3 * 24px), 600px);
   padding: 24px 28px 24px 24px;
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr) auto;
@@ -453,6 +452,78 @@ section.co-hero {
   margin: 12px 0 0;
   font-size: var(--co-fs-label);
   color: var(--co-mute);
+}
+/* Wide screens (1001px and up): the panel is the full row width, which is
+   far more room than one short sentence needs. Instead of letting the text
+   run on into a wide empty middle, the text column becomes two parts:
+   - left: "Step n of 06", the title and the sentence, capped at a readable
+     line length (34rem, about 60 characters);
+   - right: "Then: <next step>" as a small "next up" block, pushed over to
+     sit just before the arrows (next to the "Next step" arrow it points
+     to), with a thin line on its left to set it apart.
+   The HTML order is unchanged (the "Then" line is still the last item of
+   the text, inside the same live region); only the grid places it. At
+   1000px and below the larger title would wrap beside the "Then" block
+   (measured at 905px), so there the "Then" line stays under the sentence
+   and the text keeps its normal size. */
+@media (min-width: 1001px) {
+  .co-steps-text {
+    display: grid;
+    /* The "Then" column has a fixed width (room for the longest step
+       title), so its divider line does not jump sideways from step to
+       step as the next title gets longer or shorter. */
+    grid-template-columns: minmax(0, 34rem) 13rem;
+    justify-content: space-between;
+    column-gap: 32px;
+    align-items: center;
+  }
+  /* Every item goes in the left column, except the "Then" block. */
+  .co-steps-text > * {
+    grid-column: 1;
+  }
+  /* The panel shows the selected step large: with the full row width to
+     fill, its title and sentence step up a size (the tiles above keep the
+     card title size). */
+  .co-steps-title {
+    font-size: var(--co-fs-num-sm);
+  }
+  .co-steps-body {
+    font-size: var(--co-fs-lede);
+  }
+  .co-steps-then {
+    grid-column: 2;
+    /* Rows 1 to 3 are the label, the title and the sentence: the block
+       spans all three and sits centered beside them. */
+    grid-row: 1 / span 3;
+    margin: 0;
+    padding: 6px 0 6px var(--co-pad-card);
+    border-left: 1px solid var(--co-line);
+  }
+  /* "Then:" as a small label on its own line, the next step's title under
+     it in the same weight as the step titles, a size smaller. */
+  .co-steps-then-label,
+  .co-steps-then-title {
+    display: block;
+  }
+  .co-steps-then-title {
+    margin-top: 4px;
+    font-stretch: 115%;
+    font-weight: 700;
+    font-size: var(--co-fs-body);
+    letter-spacing: -0.02em;
+    color: var(--co-navy);
+  }
+}
+/* Desktop (1101px and up): the picture panel gets wider (the drawing stays
+   the same size, centered on its dark panel), so the picture, the text and
+   the "Then" block fill the full-width panel in even parts. */
+@media (min-width: 1101px) {
+  .co-steps-detail {
+    grid-template-columns: 240px minmax(0, 1fr) auto;
+  }
+  .co-steps-art {
+    width: 240px;
+  }
 }
 .co-steps-nav {
   display: flex;
@@ -565,12 +636,10 @@ section.co-hero {
     height: 120px;
   }
 }
-/* Too narrow for text and arrows side by side in four tile widths: the
-   panel goes full width and the arrows move under the text, lined up
-   with it, instead of out at the far right. */
+/* Narrow tablets: the arrows move under the text, lined up with it,
+   instead of out at the far right. */
 @media (max-width: 900px) {
   .co-steps-detail {
-    max-width: none;
     grid-template-columns: 120px minmax(0, 1fr);
   }
   .co-steps-nav {
