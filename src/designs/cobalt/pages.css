@@ -411,14 +411,27 @@ html.co:has(.co-nav) {
    styles.css (--co-fs-*, --co-gap-*), so every page shares them. */
 
 /* PageHero: the page's h1 (.co-pt) and lede (.co-lede), left-aligned.
-   28px under the menu on a phone, 56px on a desktop. */
+   28px under the menu on a phone, 56px on a desktop (--co-gap-pagetop). */
 .co-page-hero {
-  padding: clamp(1.75rem, 1.1rem + 2.67vw, 3.5rem) 0 0;
+  padding: var(--co-gap-pagetop) 0 0;
   max-width: 920px;
 }
 .co-page-hero .co-lede {
   margin-top: 22px;
   max-width: 680px;
+}
+/* The opening of /contact, /privacy and /terms (PageHero in
+   src/app/(marketing)/_site/PageParts.tsx, built on .co-pagehead). Same
+   rhythm as the PageHero above: 56px (desktop) / 28px (phone) under the
+   menu, 22px from the title to the sentence under it, and then the section
+   gap (120px desktop, 72px phone) before the page's first content, as
+   between the PageHero and the first section on the other pages.
+   Two classes, so this outranks the phone padding of .co-pagehead. */
+.co-pagehead.co-pagehead-site {
+  padding: var(--co-gap-pagetop) 0 var(--co-gap-section);
+}
+.co-pagehead-site .co-ps {
+  margin-top: 22px;
 }
 
 /* PageSection: the section gap above, then the .co-sech heading row from

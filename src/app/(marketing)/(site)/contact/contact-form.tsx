@@ -94,9 +94,16 @@ export default function ContactForm() {
           required
         />
       </div>
-      <label className="co-lbl" htmlFor="c-consent" style={{ display: "flex", gap: 10, margin: "8px 0 18px" }}>
-        <input id="c-consent" name="consent" type="checkbox" required /> I agree that MatchMaker HR may
-        use these details to reply to my request. See our <a href="/privacy">privacy notice</a>.
+      {/* The sentence is one <span>, so it wraps as normal text beside the
+          box, with the link and the full stop inline (.co-consent in
+          src/designs/cobalt/styles.css also gives the box a 44px hit area).
+          The label still wraps the box and names it with htmlFor. */}
+      <label className="co-lbl co-consent" htmlFor="c-consent">
+        <input id="c-consent" name="consent" type="checkbox" required />
+        <span>
+          I agree that MatchMaker HR may use these details to reply to my request. See our{" "}
+          <a href="/privacy">privacy notice</a>.
+        </span>
       </label>
       <button className="co-btn co-btn-p" type="submit" disabled={state === "submitting"}>
         {state === "submitting" ? "Sending..." : "Send"}

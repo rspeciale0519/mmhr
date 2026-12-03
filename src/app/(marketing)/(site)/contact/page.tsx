@@ -36,7 +36,10 @@ export default function ContactPage() {
         lede="No cost, and no expectation that you run your selection with us. Plenty of the conversations we have are one-off second opinions on a quote."
       />
 
-      <section className="co-cg" style={{ paddingBottom: 80 }}>
+      {/* `co-contact` (styles.css): shared card padding, the side column's
+          title level with the form's title, and the same space above the
+          footer as on every other page. */}
+      <section className="co-cg co-contact">
         <div className="co-gl co-card">
           {/* Headings of a card and a narrow column: the card title size. */}
           <SectionHead size="card" title="Send us a note" />

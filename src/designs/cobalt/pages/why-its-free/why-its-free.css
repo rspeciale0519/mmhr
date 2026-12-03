@@ -111,15 +111,25 @@
   }
 }
 
-/* "What MMHR does not do": one readable column of rows. Each row is a
-   Spotlight inside a Reveal (it slides in from the left). */
+/* "What MMHR does not do": the rows use the full width of the page. Each
+   row is a Spotlight inside a Reveal (it slides in from the left).
+   - 900px and wider: two columns. The rows fill across, left then right
+     (1 2 / 3 4 / 5), so the fifth row sits in the left column at the same
+     width as the others, never stretched across both columns. Rows in the
+     same line are equally tall (the grid stretches them).
+   - Narrower: one column. */
 .co-wif-nots {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 8px;
-  max-width: 820px;
+}
+@media (min-width: 900px) {
+  .co-wif-nots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
 }
 .co-wif-nots > li {
   display: grid;
@@ -205,7 +215,7 @@
   right: auto;
   left: 4%;
 }
-/* Beside the "does not do" list: the shapes sit in the empty right side. */
+/* Behind the "does not do" rows: two soft glows only. */
 .co-wif-decor[data-tone="c"] .co-wif-orb-1 {
   left: auto;
   right: 4%;
@@ -215,24 +225,11 @@
   right: 22%;
   bottom: 0;
 }
+/* No ring here at any width. The rows now span the full width, so there is
+   no empty side left for it, and its thin line would show through the
+   rows' see-through background and cross the text. */
 .co-wif-decor[data-tone="c"] .co-wif-ring {
-  right: 10%;
-  top: 30%;
-  width: 260px;
-}
-/* The ring must never cross the "does not do" rows (their light background
-   lets it show through the text). The scene is a size container, so the
-   rule below can measure it: the ring's left edge is at 90% of the scene
-   minus its 260px, and the rows end at 820px. Below 1223px of scene width
-   (tablets and phones) those meet, so the ring is hidden there. The soft
-   orbs stay. */
-.co-wif-scene:has(> .co-wif-decor[data-tone="c"]) {
-  container-type: inline-size;
-}
-@container (max-width: 1222px) {
-  .co-wif-decor[data-tone="c"] .co-wif-ring {
-    display: none;
-  }
+  display: none;
 }
 .co-wif-decor[data-tone="b"] .co-wif-ring {
   right: auto;

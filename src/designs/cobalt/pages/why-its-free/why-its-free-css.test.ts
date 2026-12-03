@@ -56,7 +56,15 @@ describe("why-its-free layout fixes", () => {
     expect(rule(".co-si-msg:has(> span:empty)")).toMatch(/min-height:\s*0/);
   });
 
-  test("item 22: the ring beside 'does not do' is hidden where it would cross the rows", () => {
-    expect(css).toMatch(/@container \(max-width: 1222px\)\s*\{\s*\.co-wif-decor\[data-tone="c"\] \.co-wif-ring\s*\{\s*display:\s*none;/);
+  test("item 22: the ring behind 'does not do' is hidden at every width (the rows fill the page width)", () => {
+    expect(rule('.co-wif-decor[data-tone="c"] .co-wif-ring')).toMatch(/display:\s*none/);
+  });
+
+  test("'does not do' rows span the full width, in two columns from 900px", () => {
+    // No cap on the list's width any more (it used to stop at 820px).
+    expect(rule(".co-wif-nots")).not.toMatch(/max-width/);
+    expect(css).toMatch(
+      /@media \(min-width: 900px\)\s*\{\s*\.co-wif-nots\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/,
+    );
   });
 });

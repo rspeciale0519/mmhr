@@ -87,6 +87,8 @@
   /* The stage's height, and the rail of buttons under it. */
   --hiw-stage-h: min(560px, calc(100vh - 196px));
   --hiw-ctrl-h: 44px;
+  /* The space between the stage and its row of buttons. */
+  --hiw-gap: 14px;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 56px;
@@ -134,13 +136,21 @@
 .co-hiw-step:last-child {
   padding-bottom: 0;
 }
-/* While the story runs, the last step is at least as tall as the sticky
-   stage and its rail, so the stage is still stuck at --hiw-top when the
-   last step's text lines up with it (otherwise the stage would already be
-   scrolling away and the two tops would not meet). */
+/* While the story runs, the last step is exactly as tall as the sticky
+   stage and its rail (stage + gap + buttons), and no taller.
+   - Not shorter: the stage must still be stuck at --hiw-top when the last
+     step's text lines up with it after a click on 06 (otherwise the stage
+     would already be scrolling away and the two tops would not meet).
+   - Not taller: the section then ends exactly where the stage and its
+     buttons end, so no empty band runs under both columns. (It used to be
+     at least 72vh, which left a 30px band at 900px tall and 102px at
+     1000px tall.) The other steps keep 72vh: their height is the scroll
+     time that plays the NEXT step's change; the last step has no next.
+   What remains is the part of the stage's height that step 06's text does
+   not fill: that space is beside the pinned stage, never below both. */
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .co-hiw-step:last-child {
-    min-height: max(72vh, calc(var(--hiw-stage-h) + 14px + var(--hiw-ctrl-h)));
+    min-height: calc(var(--hiw-stage-h) + var(--hiw-gap) + var(--hiw-ctrl-h));
   }
 }
 /* The step number is the thin display numeral (.co-num sets its size). */
@@ -227,7 +237,7 @@
   position: sticky;
   top: var(--hiw-top);
   display: grid;
-  gap: 14px;
+  gap: var(--hiw-gap);
 }
 .co-hiw-rail .co-hiw-stage {
   height: var(--hiw-stage-h);

@@ -64,6 +64,13 @@
   --co-gap-heading: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
   /* Inner padding of a card or tile. 20 -> 28px. */
   --co-pad-card: clamp(1.25rem, 1.064rem + 0.762vw, 1.75rem);
+  /* Space between the menu and the top of a page's opening block (the page
+     title, or its small label). 28 -> 56px. */
+  --co-gap-pagetop: clamp(1.75rem, 1.1rem + 2.67vw, 3.5rem);
+  /* Space under the last block of a page, before the footer's margin: the
+     closing band (.co-final), the /contact columns and the legal text all
+     end with it, so the footer sits the same distance below every page. */
+  --co-gap-page-end: 40px;
 
   font-family: var(--co-font);
   /* Browser-drawn details in the Cobalt colors: the text cursor, checkbox
@@ -679,7 +686,7 @@ a.co-btn-p:active,
      last line and the pair only ever grows downward, so there is never an
      empty area above the button. --co-final-fs is the heading size. */
   --co-final-fs: var(--co-fs-closing);
-  padding: var(--co-gap-section) 0 40px;
+  padding: var(--co-gap-section) 0 var(--co-gap-page-end);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
@@ -709,11 +716,21 @@ a.co-btn-p:active,
   font-size: var(--co-fs-body);
   margin: 0 0 24px;
 }
-/* Footer frame. The columns inside it are laid out in pages.css. */
+/* Footer frame. The columns inside it are laid out in pages.css.
+   The space above the footer follows the section rhythm. From the last
+   thing on a page (a button, card or line of text) down to the footer's
+   first line it is:
+     --co-gap-page-end (40px, under the page's last block)
+     + this margin (the section gap minus 60px: 60px desktop, 12px phone)
+     + the 1px rule
+     + the top padding (the heading gap: 36px desktop, 24px phone)
+   = 137px at 1440 wide, 114px at 1024 and 77px at 390, close to the
+   72 to 120px between sections, on every page. (A margin, not padding,
+   above the rule, so the rule keeps its place between the two.) */
 .co-foot {
-  padding: 36px 0 48px;
+  padding: var(--co-gap-heading) 0 48px;
   border-top: 1px solid var(--co-line);
-  margin-top: 60px;
+  margin-top: calc(var(--co-gap-section) - 3.75rem);
   font-size: 13.5px;
   color: var(--co-mute);
 }
@@ -964,18 +981,33 @@ a.co-btn-p:active,
   border-radius: 6px 6px 2px 2px;
   background: linear-gradient(180deg, var(--co-cob2), rgba(91, 116, 255, 0.25));
 }
+/* /contact side cards ("What people contact us about"): a label, a short
+   title and one or two sentences. Shared card padding and text sizes. */
 .co-side-note {
-  padding: 22px;
+  padding: var(--co-pad-card);
   margin-top: 16px;
 }
+/* The first card sits the same 24px under the column title as the first
+   field sits under "Send us a note" (SectionHead's own bottom margin). */
+.co-side-note:first-of-type {
+  margin-top: 0;
+}
+/* The label (.co-lbl: 13px, muted) on its own line above the title. */
+.co-side-note .co-lbl {
+  display: block;
+  margin-bottom: 4px;
+}
+/* Title: running-text size, kept smaller than the column title above it. */
 .co-side-note b {
   display: block;
   font-weight: 650;
-  font-size: 15px;
-  margin-bottom: 4px;
+  font-size: var(--co-fs-body);
+  line-height: 1.35;
+  margin-bottom: 6px;
 }
 .co-side-note p {
-  font-size: 14px;
+  font-size: var(--co-fs-body-sm);
+  line-height: 1.55;
   color: var(--co-ink2);
   margin: 0;
 }
@@ -989,6 +1021,54 @@ a.co-btn-p:active,
 }
 .co-cg > * {
   min-width: 0;
+}
+/* /contact (contact/page.tsx): the form card and the side column.
+   - The page ends with the same space as every other page (see .co-foot).
+   - The form card uses the shared card padding, and the side column starts
+     that same distance lower, so "What people contact us about" and "Send
+     us a note" share one first line. */
+.co-cg.co-contact {
+  padding-bottom: var(--co-gap-page-end);
+}
+.co-contact > .co-card {
+  padding: var(--co-pad-card);
+  /* Keep the form card as tall as its own contents. Without this the grid
+     stretches it to the height of the taller side column, which leaves an
+     empty band under the "Send" button. */
+  align-self: start;
+}
+.co-contact > aside {
+  padding-top: var(--co-pad-card);
+}
+/* The consent tick box and its sentence (contact-form.tsx). The label is a
+   two-column grid: a 44px square holding the box, then the sentence as one
+   block of running text, so the "privacy notice" link and the full stop
+   flow inline instead of becoming separate columns. The whole label is the
+   click and tap area, so the 44px square gives the box a 44px hit area. */
+.co-consent {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  margin: 0 0 6px -13px;
+  cursor: pointer;
+}
+.co-consent input {
+  width: 18px;
+  height: 18px;
+  /* Centres the 18px box in the 44px square: (44 - 18) / 2 = 13px. */
+  margin: 13px;
+  accent-color: var(--co-cobalt);
+  cursor: pointer;
+}
+/* 12px above and below the text puts its first line level with the box
+   and keeps the label at least 44px tall. */
+.co-consent > span {
+  padding: 12px 0;
+  line-height: 1.5;
+}
+.co-consent a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .co-filters {
   display: flex;
@@ -1327,7 +1407,7 @@ a.co-btn-p:active,
   font-size: 16.5px;
   line-height: 1.65;
   color: var(--co-ink2);
-  padding-bottom: 80px;
+  padding-bottom: var(--co-gap-page-end);
 }
 .co-prose h2 {
   font-stretch: 118%;
@@ -1335,8 +1415,24 @@ a.co-btn-p:active,
   color: var(--co-navy);
   margin: 36px 0 12px;
 }
+/* Paragraphs and lists in a row get a small gap between them, so each
+   paragraph reads as its own block. (A heading's own margin sets the space
+   above the first one.) */
+.co-prose :is(p, ul) + :is(p, ul) {
+  margin-top: 0.75em;
+}
+/* Lists: round bullets in the Cobalt blue, a small gap between items, and
+   the same space above and below as a paragraph. */
 .co-prose ul {
-  padding-left: 20px;
+  list-style: disc;
+  padding-left: 1.25em;
+  margin-bottom: 0;
+}
+.co-prose li::marker {
+  color: var(--co-cobalt);
+}
+.co-prose li + li {
+  margin-top: 0.4em;
 }
 .co-prose a {
   text-decoration: underline;
@@ -1493,6 +1589,16 @@ a.co-btn-p:active,
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding-bottom: 110px;
+  }
+  /* /contact on a phone: the side column drops under the form card, with
+     the shared heading gap (24px) above its title, and no extra top
+     padding (that only lines the titles up when the columns sit side by
+     side). */
+  .co-cg.co-contact {
+    row-gap: var(--co-gap-heading);
+  }
+  .co-contact > aside {
+    padding-top: 0;
   }
   .co-secs {
     display: none;

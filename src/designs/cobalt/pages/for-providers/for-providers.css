@@ -529,6 +529,44 @@
 .co-fp-facts li {
   border-top: 1px solid var(--co-line);
 }
+/* Two columns (901px and wider): the facts list is exactly as tall as the
+   reply picture beside it, so the two columns end level.
+   - The grid row stretches both columns to the taller one (the picture).
+   - The list shares that height out to its five rows equally (each row
+     grows from zero, flex: 1 1 0), so the rule lines between the facts are
+     evenly spaced. A row whose text needs more room than an equal share
+     keeps its own height, and the others share what is left. (A grid with
+     1fr rows would instead make the list five times its TALLEST row, which
+     on narrow two-column screens is taller than the picture.)
+   - Each fact is centred in its row, and a closing rule under the last
+     fact marks the list's bottom edge, level with the picture's bottom.
+   - The steps under the picture keep room for the longer path (four lines,
+     the web form), so switching to the shorter email path never changes
+     the picture's height and the facts never jump. */
+@media (min-width: 901px) {
+  .co-fp-answer {
+    align-items: stretch;
+  }
+  .co-fp-facts {
+    display: flex;
+    flex-direction: column;
+  }
+  .co-fp-facts li {
+    flex: 1 1 0;
+    display: grid;
+    align-content: center;
+  }
+  .co-fp-facts li:last-child {
+    border-bottom: 1px solid var(--co-line);
+  }
+  /* Four rows of one line each (1lh is one line of this list's text),
+     with the 8px gaps between them. The rows stay packed at the top (the
+     shorter email list must not spread out to fill the reserved room). */
+  .co-fp-reply-steps {
+    min-height: calc(4lh + 3 * 8px);
+    align-content: start;
+  }
+}
 /* Each fact is one row; on hover the row slides right, its marker turns
    and grows, and a faint band of light appears behind it. */
 .co-fp-fact {

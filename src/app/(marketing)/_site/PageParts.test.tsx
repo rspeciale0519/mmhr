@@ -17,6 +17,14 @@ test("the page title uses the shared page title style, with no inline size", () 
   expect(title.style.fontSize).toBe("");
 });
 
+test("the page opening uses the menu pages' spacing (co-pagehead-site in pages.css)", () => {
+  const { container } = render(<PageHero eyebrow="Legal" lede="Lede." title="Privacy policy" />);
+  const head = container.querySelector("section");
+  expect(head).toHaveClass("co-pagehead", "co-pagehead-site");
+  // The spacing comes from the stylesheet, not inline padding.
+  expect(head?.getAttribute("style")).toBeNull();
+});
+
 test("a section heading uses the section style by default, or the card title style on request", () => {
   render(
     <>

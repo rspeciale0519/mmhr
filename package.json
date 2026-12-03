@@ -49,9 +49,10 @@
   "overrides": {
     "@opentelemetry/core": "2.9.0",
     "engine.io-client": {
-      "ws": "8.21.3"
+      "ws": "8.23.1"
     },
-    "tar": "7.5.22",
+    "tar": "8.1.1",
+    "cross-spawn@7": "7.1.2",
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
     },

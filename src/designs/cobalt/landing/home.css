@@ -202,37 +202,25 @@
 }
 
 /* ---- Who it's for --------------------------------------------------------- */
-.co-home-who {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 24px 56px;
-  align-items: start;
-}
-/* The section heading style (.co-section-title in styles.css). */
-.co-home-who-head h2 {
-  font-stretch: 125%;
-  font-weight: 780;
-  font-size: var(--co-fs-section);
-  line-height: var(--co-lh-heading);
-  letter-spacing: var(--co-track-display);
-  margin: 0;
-  overflow-wrap: break-word;
-}
-.co-home-who-head p {
-  margin: 24px 0 0;
-  max-width: 36ch;
-  font-size: var(--co-fs-body);
-  color: var(--co-ink2);
-}
+/* The heading and intro use the shared heading row (.co-sech in styles.css),
+   like every other section, so nothing here styles them. Below that row,
+   the four buyer situations sit in ONE row of four cards from 1280px wide
+   (two by two below that, one column on phones: see the media queries
+   further down). The grid stretches every card in a row to the tallest
+   card's height, so the row has one clean bottom edge. */
 .co-home-who-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
+/* Each card is a Tilt (motion toolkit): the <li> is the still wrapper and
+   the card inside it is the part that tilts. The card fills its wrapper's
+   full height, so cards in one row stay equally tall. */
 .co-home-who-card {
+  height: 100%;
   padding: var(--co-pad-card);
   border-radius: 22px;
   min-width: 0;
@@ -794,18 +782,19 @@
 }
 
 /* ---- Tablet --------------------------------------------------------------- */
+/* "Who it's for" below 1280px: four cards across would squeeze the titles
+   and text into narrow columns, so the cards go two by two. Measured: four
+   across, the longest title ("Replacing a system that no longer fits")
+   needs three lines below about 1210px wide; from 1280px every title fits
+   in two lines with room to spare. */
+@media (max-width: 1279px) {
+  .co-home-who-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 1100px) {
   .co-home-facts ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .co-home-who {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .co-home-who-head {
-    max-width: 760px;
-  }
-  .co-home-who-list {
-    margin-top: 16px;
   }
   .co-fee {
     grid-template-columns: minmax(0, 1fr);
@@ -848,13 +837,10 @@
   .co-home-facts p {
     margin-top: 10px;
   }
-  .co-home-who-head p {
-    margin-top: 16px;
-  }
+  /* One card per row on phones. */
   .co-home-who-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    margin-top: 8px;
   }
   .co-home-who-ic {
     margin-bottom: 20px;

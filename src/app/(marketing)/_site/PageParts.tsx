@@ -1,6 +1,13 @@
 import Link from "next/link";
 
-/** Standard page opening: eyebrow, headline, lede. */
+/**
+ * Standard page opening: eyebrow, headline, lede.
+ *
+ * `co-pagehead-site` (src/designs/cobalt/pages.css) gives it the same
+ * spacing as the PageHero on the menu pages: the same distance under the
+ * menu, 22px between the headline and the lede, and the section gap before
+ * the page's first content.
+ */
 export function PageHero({
   eyebrow,
   title,
@@ -11,7 +18,7 @@ export function PageHero({
   lede: string;
 }) {
   return (
-    <section className="co-pagehead">
+    <section className="co-pagehead co-pagehead-site">
       <div>
         <span className="co-lbl">{eyebrow}</span>
         <h1 className="co-pt" style={{ marginTop: 10 }}>{title}</h1>

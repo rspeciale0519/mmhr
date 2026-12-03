@@ -139,10 +139,13 @@ export function CobaltBody() {
 
       <HomeFacts />
 
-      {/* Who it's for: heading on the left, the four buyer situations on the right. */}
+      {/* Who it's for: the shared section heading row (.co-sech, styles.css:
+          heading on the left, intro on the right level with the heading's
+          last line), then the four buyer situations in one row of four
+          cards on wide screens (home.css). */}
       <section className="co-sec co-home-who" id="who-its-for" aria-labelledby="who-its-for-title">
         <Orbits className="co-home-orbits-who" />
-        <div className="co-home-who-head">
+        <div className="co-sech">
           <SplitText as="h2" id="who-its-for-title" text="Built for the moment you choose an HRIS." />
           <Reveal as="p" delay={200} variant="fade">
             MatchMaker HR is for companies choosing HR software, whatever started the search.
