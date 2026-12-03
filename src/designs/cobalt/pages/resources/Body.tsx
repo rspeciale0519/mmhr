@@ -93,7 +93,7 @@ export function ResourcesBody() {
 
       <CtaBand
         title="Start with your needs list."
-        body="Turn your checklist into one needs list. Every matching option is scored against it, and buyers never pay MMHR."
+        body="Turn your checklist into one needs list. Every matching option is scored against it."
       />
     </>
   );

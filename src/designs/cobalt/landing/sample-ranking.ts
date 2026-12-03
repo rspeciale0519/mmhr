@@ -14,21 +14,3 @@ export const sixSteps = [
   { n: "05", title: "One approved RFP", body: "MMHR sends it once you approve." },
   { n: "06", title: "Sign direct", body: "Your contract is with the provider." },
 ] as const;
-
-export const rankingRules = [
-  {
-    title: "Buyers never pay",
-    body: "MMHR is free for you. Providers pay us a referral fee.",
-    icon: "minus",
-  },
-  {
-    title: "Fees never rank",
-    body: "Who pays, and how much, never changes your results.",
-    icon: "bars",
-  },
-  {
-    title: "Names come later",
-    body: "You pick on fit. Your picks are named at the advisor review.",
-    icon: "lock",
-  },
-] as const;

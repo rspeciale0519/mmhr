@@ -106,10 +106,10 @@ test("does nothing for visitors who ask for reduced motion", () => {
 test("the number strip reads each real value and rolls toward it", () => {
   const { container } = render(<HomeFacts />);
   const items = [...container.querySelectorAll("li")];
-  expect(items.map((item) => item.querySelector("p")?.textContent?.split(" ")[0])).toEqual(["1", "5", "1", "0"]);
-  // Each rolling column ends on the real value; 0 counts down from 9.
+  expect(items.map((item) => item.querySelector("p")?.textContent?.split(" ")[0])).toEqual(["1", "5", "1"]);
+  // Each rolling column starts at 0 and ends on the real value.
   const columns = [...container.querySelectorAll(".co-odo-col")];
-  expect(columns.map((column) => column.lastElementChild?.textContent)).toEqual(["1", "5", "1", "0"]);
-  expect(columns[3]?.firstElementChild?.textContent).toBe("9");
+  expect(columns.map((column) => column.lastElementChild?.textContent)).toEqual(["1", "5", "1"]);
+  expect(columns.map((column) => column.firstElementChild?.textContent)).toEqual(["0", "0", "0"]);
   expect(container.querySelector(".co-odo")).toHaveAttribute("aria-hidden", "true");
 });

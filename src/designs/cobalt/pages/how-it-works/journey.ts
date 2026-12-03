@@ -32,11 +32,11 @@ const details: Record<(typeof sixSteps)[number]["n"], StepDetail> = {
   "01": {
     you: "Answer one needs list: your company size, the modules you want, your must-haves, and your timeline.",
     mmhr: "Keeps your answers in a private workspace for your organization and uses them as the yardstick for every match.",
-    get: "A free account and one needs list that every option is measured against. You fill it in once.",
+    get: "An account and one needs list that every option is measured against. You fill it in once.",
   },
   "02": {
     you: "Look through every matching option side by side, each with a fit score against your needs list.",
-    mmhr: "Scores every matching option on fit and hides the provider names. Referral fees are never an input to the score.",
+    mmhr: "Scores every matching option on fit and hides the provider names.",
     get: "A comparison of every match, ranked on fit alone, with names masked.",
   },
   "03": {
@@ -56,7 +56,7 @@ const details: Record<(typeof sixSteps)[number]["n"], StepDetail> = {
   },
   "06": {
     you: "Compare the replies, choose a provider, and sign your contract directly with them.",
-    mmhr: "Tracks each reply and follow-up along the way. Providers pay MMHR a referral fee; you never pay MMHR.",
+    mmhr: "Tracks each reply and follow-up along the way.",
     get: "A contract with the provider you chose. Your contract is with the provider, not with MMHR.",
   },
 };
@@ -93,10 +93,6 @@ export const buyerQuestions = [
   {
     question: "Why are provider names hidden at first?",
     answer: "So you compare and pick on fit, not brand. After you pick, the names of your picks are shown when you review your requirements with an MMHR advisor, before any RFP goes out. Recognize one you already know and do not want? Swap it for another match.",
-  },
-  {
-    question: "Does a referral fee change my results?",
-    answer: "No. Who pays MMHR, and how much, never changes your results. The fee is never an input to the ranking.",
   },
   {
     question: "How many providers receive my RFP?",

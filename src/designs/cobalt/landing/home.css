@@ -31,8 +31,8 @@
 .co-hero .co-hero-meta span {
   font-size: var(--co-fs-label);
 }
-/* The demo card is about 860px tall and the text column beside it about
-   340px. Instead of leaving a tall empty area under the fee note, the text
+/* The demo card is about 860px tall and the text column beside it much
+   shorter. Instead of leaving a tall empty area under the buttons, the text
    column stays in view (sticky) while the visitor scrolls down the demo,
    and comes to rest level with the demo's bottom edge. Two-column layouts
    only: on phones the column sits above the demo. */
@@ -144,7 +144,9 @@
   opacity: 0.7;
 }
 
-/* ---- Four numbers under the hero ---------------------------------------- */
+/* ---- Three numbers under the hero ---------------------------------------- */
+/* One row of three cards on tablets and wider. On phones the cards stack
+   in one column (see "Phone" below), each with its digit beside its label. */
 .co-home-facts {
   margin-top: var(--co-gap-section);
 }
@@ -153,7 +155,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 .co-home-fact {
@@ -225,7 +227,7 @@
   border-radius: 22px;
   min-width: 0;
 }
-/* 24px from icon to title, the same as the rule cards on the blue band. */
+/* 24px from icon to title. */
 .co-home-who-ic {
   display: grid;
   place-items: center;
@@ -500,34 +502,6 @@
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.86);
 }
-/* Tilt wrappers fill their grid cells, so the three cards stay equal. */
-.co-rules3 > * {
-  display: grid;
-}
-.co-home-free .co-ic {
-  transition: translate 0.5s var(--co-spring), rotate 0.6s var(--co-spring), background-color 0.25s ease-out,
-    box-shadow 0.25s ease-out;
-}
-.co-home-free .co-ic svg {
-  transition: scale 0.45s var(--co-spring);
-}
-.co-home-free .co-tilt[data-co-hover] .co-ic {
-  translate: 0 -5px;
-  rotate: -10deg;
-  background: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 14px 24px -12px rgba(13, 26, 74, 0.8);
-}
-.co-home-free .co-tilt[data-co-hover] .co-ic svg {
-  scale: 1.15;
-}
-/* On blue, the cursor light is white and the lit border mint. */
-.co-home-free .co-spot-light::before {
-  background: radial-gradient(400px circle at var(--co-mx, 50%) var(--co-my, 50%), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 62%);
-}
-.co-home-free .co-spot-light::after {
-  background: radial-gradient(240px circle at var(--co-mx, 50%) var(--co-my, 50%), rgba(142, 240, 201, 0.9), rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0) 72%);
-}
-
 /* The "read more" button sits on blue here, so it is solid white instead of
    see-through glass; hover tints it sky blue. */
 .co-home-free .co-btn-g {
@@ -535,222 +509,6 @@
 }
 .co-home-free .co-btn-g:hover {
   background: var(--co-sky);
-}
-
-/* The fee slider demo (FeeDemo.tsx). */
-.co-home-fee {
-  position: relative;
-  margin-top: 20px;
-}
-.co-fee {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 24px 48px;
-  align-items: center;
-  padding: var(--co-pad-card);
-  border-radius: 24px;
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
-  backdrop-filter: blur(10px);
-}
-.co-fee-ctl {
-  min-width: 0;
-}
-.co-fee-chip {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-}
-/* The slider's label reads as the card's title: the card title style. */
-.co-fee-label {
-  display: block;
-  margin: 18px 0 16px;
-  font-stretch: 115%;
-  font-weight: 700;
-  font-size: var(--co-fs-card);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-/* The slider: a mint fill up to the thumb, a big white thumb that grows
-   under the pointer and squeezes while dragged. */
-.co-fee-range {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 30px;
-  margin: 0;
-  background: none;
-  cursor: pointer;
-}
-.co-fee-range::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, var(--co-mint) var(--co-fee, 0%), rgba(255, 255, 255, 0.2) var(--co-fee, 0%));
-}
-.co-fee-range::-moz-range-track {
-  height: 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.2);
-}
-.co-fee-range::-moz-range-progress {
-  height: 8px;
-  border-radius: 8px;
-  background: var(--co-mint);
-}
-.co-fee-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -10px;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 6px rgba(142, 240, 201, 0.28), 0 8px 18px -6px rgba(13, 26, 74, 0.8);
-  transition: scale 0.3s var(--co-spring), box-shadow 0.2s ease-out;
-}
-.co-fee-range::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 6px rgba(142, 240, 201, 0.28), 0 8px 18px -6px rgba(13, 26, 74, 0.8);
-  transition: scale 0.3s var(--co-spring), box-shadow 0.2s ease-out;
-}
-.co-fee-range:hover::-webkit-slider-thumb {
-  scale: 1.12;
-  box-shadow: 0 0 0 9px rgba(142, 240, 201, 0.32), 0 10px 20px -6px rgba(13, 26, 74, 0.8);
-}
-.co-fee-range:hover::-moz-range-thumb {
-  scale: 1.12;
-}
-.co-fee-range:active::-webkit-slider-thumb {
-  scale: 0.92 1.08;
-}
-.co-fee-range:focus-visible {
-  outline: none;
-}
-.co-fee-range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px #0d1a4a, 0 0 0 6px #fff;
-}
-.co-fee-range:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 3px #0d1a4a, 0 0 0 6px #fff;
-}
-.co-fee-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-  font-size: var(--co-fs-label);
-  color: rgba(255, 255, 255, 0.66);
-}
-.co-fee-status {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 0 0;
-  font-weight: 600;
-  font-size: var(--co-fs-body-sm);
-  color: #fff;
-}
-.co-fee-lock {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  color: var(--co-navy);
-  background: var(--co-mint);
-}
-.co-fee-list {
-  min-width: 0;
-}
-.co-fee-head,
-.co-fee-row {
-  display: grid;
-  grid-template-columns: 30px 104px minmax(0, 1fr) minmax(70px, 120px);
-  align-items: center;
-  gap: 14px;
-}
-.co-fee-head {
-  padding: 0 14px 8px;
-  font-size: var(--co-fs-label);
-  color: rgba(255, 255, 255, 0.66);
-}
-.co-fee-head span:first-child {
-  grid-column: 3;
-}
-.co-fee-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.co-fee-row {
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-  font-size: var(--co-fs-body-sm);
-}
-.co-fee-row-on {
-  box-shadow: 0 0 0 1px rgba(142, 240, 201, 0.55) inset;
-}
-.co-fee-rank {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  font-weight: 700;
-  font-size: var(--co-fs-label);
-  color: var(--co-navy);
-  background: #fff;
-}
-.co-fee-name {
-  font-weight: 600;
-  white-space: nowrap;
-}
-.co-fee-fit {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-/* A fixed 2ch box keeps the bar from shifting when the score changes, so
-   the digits can stay the normal (not monospaced tabular) figures. */
-.co-fee-fit b {
-  flex: none;
-  width: 2ch;
-}
-.co-fee-bar,
-.co-fee-meter {
-  position: relative;
-  flex: 1 1 auto;
-  height: 8px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.14);
-}
-.co-fee-bar i,
-.co-fee-meter i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 8px;
-}
-.co-fee-bar i {
-  width: var(--v);
-  background: #fff;
-}
-.co-fee-meter {
-  display: block;
-}
-.co-fee-meter i {
-  width: 100%;
-  background: var(--co-mint);
-  transform-origin: left;
-  transition: scale 0.4s var(--co-spring);
 }
 
 /* ---- For providers: one glass band ---------------------------------------- */
@@ -793,12 +551,6 @@
   }
 }
 @media (max-width: 1100px) {
-  .co-home-facts ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .co-fee {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .co-steps-detail {
     grid-template-columns: 120px minmax(0, 1fr) auto;
   }
@@ -828,14 +580,23 @@
   .co-hero .co-hero-meta {
     grid-auto-rows: 1fr;
   }
+  /* The three numbers: one card per row (three side by side would be too
+     narrow for the labels, and two by two would leave one card alone).
+     Inside each card the digit sits to the left of its label, so the three
+     cards stay short. */
   .co-home-facts ul {
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
   .co-home-fact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--co-pad-card);
+    align-items: center;
     border-radius: 18px;
   }
   .co-home-facts p {
-    margin-top: 10px;
+    margin-top: 0;
   }
   /* One card per row on phones. */
   .co-home-who-list {
@@ -878,27 +639,6 @@
   .co-home-free-lede {
     margin-top: 18px;
   }
-  .co-fee {
-    border-radius: 20px;
-  }
-  .co-fee-head,
-  .co-fee-row {
-    grid-template-columns: 26px 80px minmax(0, 1fr) 44px;
-    gap: 10px;
-  }
-  .co-fee-head {
-    padding: 0 10px 6px;
-  }
-  /* Narrow rows: the provider name and numbers drop to the label size so
-     "Provider 07" fits its 80px column. */
-  .co-fee-row {
-    padding: 9px 10px;
-    font-size: var(--co-fs-label);
-  }
-  .co-fee-rank {
-    width: 26px;
-    height: 26px;
-  }
   .co-home-prov {
     padding: 26px 22px;
     grid-template-columns: minmax(0, 1fr);
@@ -908,11 +648,10 @@
 
 /* ---- Movement ------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* The hero headline uses the toolkit's word-by-word rise (HeroTitle in
+  /* The hero headline uses the toolkit's word-by-word rise (SplitText in
      Body.tsx); switch off motion.css's older whole-line rise so the two
      never play at once. */
-  .co-hero .co-h1.co-split,
-  .co-hero .co-h1.co-split em {
+  .co-hero .co-h1.co-split {
     animation: none;
   }
   /* The demo card rises and grows into place while the headline lands. */
@@ -962,22 +701,13 @@
   .co-steps-text > :nth-child(4) {
     animation-delay: 150ms;
   }
-
-  /* The fee demo's lock answers every change with a quick pop. */
-  .co-fee-lock {
-    animation: co-home-pop 0.45s var(--co-spring);
-  }
 }
-/* Phones (items 14 and 15): the three rule cards, the fee demo and the
-   closing sentence and button sit one under another, and each one starts
-   its entrance only when it scrolls in. The delays written for the wide
-   layout (the third card waits 140ms for its neighbours, the closing block
-   260ms for its heading) only left an empty gap on a phone while a quick
-   swipe brought them in. Here they start at once; the entrance itself is
-   unchanged. */
+/* Phones (item 15): the closing sentence and button sit under the heading
+   and start their entrance only when they scroll in. The delay written for
+   the wide layout (260ms for the heading) only left an empty gap on a phone
+   while a quick swipe brought them in. Here they start at once; the
+   entrance itself is unchanged. */
 @media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
-  .co-home-free .co-rules3 > [data-co-reveal="in"],
-  .co-home-free .co-home-fee[data-co-reveal="in"],
   .co-home-final > [data-co-reveal="in"][data-co-variant] {
     animation-delay: 0ms;
   }
@@ -1033,17 +763,11 @@
   .co-step-bar i,
   .co-steps-arrow,
   .co-steps-arrow svg,
-  .co-home-free .co-ic,
-  .co-home-free .co-ic svg,
-  .co-fee-meter i,
-  .co-fee-range::-webkit-slider-thumb,
   .co-demo .co-brow .co-n {
     transition-duration: 0.01s;
   }
   .co-tilt[data-co-hover] .co-odo,
   .co-tilt[data-co-hover] .co-home-who-ic,
-  .co-home-free .co-tilt[data-co-hover] .co-ic,
-  .co-home-free .co-tilt[data-co-hover] .co-ic svg,
   .co-step:hover .co-num,
   .co-steps-arrow:hover:not(:disabled),
   .co-steps-arrow:hover:not(:disabled) svg,

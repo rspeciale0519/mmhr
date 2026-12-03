@@ -1,6 +1,6 @@
 # MMHR — Current State
 
-Updated: 2026-12-03. Site-wide spacing sweep on the public site (PR #49, `claude/project-thread-9rznrd`): 12 owner-approved fixes across home, the menu pages, Contact, Privacy and Terms; dependency audit cleared. Type check, lint, 5,806 unit tests, and build passed. See journal/2026-12-03.md.
+Updated: 2026-12-03. "Free to you" message toned down on the public site (PR #49, `claude/project-thread-9rznrd`): kept in one home band, one question per page, the footer and `/why-its-free`; fee demos removed from home and How it works. Type check, lint, 5,803 unit tests, and build passed. See journal/2026-12-03.md.
 
 ## Public site (2026-11-25, owner decisions)
 - Menu pages: `/how-it-works`, `/why-its-free`, `/for-providers`, `/resources`. `/blog` and everything under `/resources/` stay blocked in `src/lib/launch-surface.ts` until built and approved. This replaces the "hide most public pages" part of the trim direction for these four pages only.

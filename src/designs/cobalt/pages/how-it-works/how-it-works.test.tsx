@@ -37,12 +37,19 @@ describe("/how-it-works", () => {
     expect(headings.at(-1)).toBe("Start with your needs list.");
   });
 
-  test("states the payment roles and the masking rule", () => {
+  test("states the payment roles once, in the questions, and the masking rule", () => {
     const { container } = render(<HowItWorksBody />);
     const text = container.textContent ?? "";
-    expect(text).toContain("Customers never pay MMHR");
-    expect(text).toContain("Providers pay MMHR a referral fee");
-    expect(text).toContain("never an input to the ranking");
+    // Who pays is answered in one place on this page: the first buyer question.
+    const payment = "Customers never pay MMHR. Providers pay MMHR a referral fee, and that fee is never an input to the ranking.";
+    // The visible words only: the FAQ structured data repeats the answer
+    // inside a <script>, so those blocks are left out of the count.
+    const copy = container.cloneNode(true) as HTMLElement;
+    for (const script of copy.querySelectorAll("script")) script.remove();
+    const visible = copy.textContent ?? "";
+    expect(visible.split("Customers never pay MMHR")).toHaveLength(2);
+    expect(visible.split("referral fee")).toHaveLength(2);
+    expect(buyerQuestions[0]?.answer).toBe(`Yes. ${payment}`);
     // Pick first: names come after picking, at the advisor review, and only for the picks.
     expect(text).toContain("You pick up to five contenders while the names are still masked");
     expect(text).toContain("you see the names of the providers you picked. Matches you did not pick stay masked.");

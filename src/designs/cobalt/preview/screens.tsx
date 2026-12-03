@@ -94,7 +94,7 @@ function QuestionnairePreview() {
 
 function ComparePreview() {
   return (
-    <PreviewChrome view="compare" title="Masked comparison" description="Scored against your needs list only. Referral fees are never an input.">
+    <PreviewChrome view="compare" title="Masked comparison" description="Scored against your needs list only.">
       <EvaluationOptions
         publication={publication}
         history={history}

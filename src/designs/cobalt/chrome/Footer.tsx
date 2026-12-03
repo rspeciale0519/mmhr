@@ -21,8 +21,8 @@ export function CobaltFooter({ newsletter }: { newsletter?: React.ReactNode }) {
         <div className="co-foot-about">
           <BrandMark />
           <p>
-            MMHR is a free HRIS software brokerage. Customers never pay MMHR. Providers pay a
-            referral fee, and it is never an input to rank.
+            MMHR is a free HRIS software brokerage. Providers pay MMHR a referral fee, and it is
+            never an input to rank.
           </p>
         </div>
         <nav aria-label="Footer" className="co-foot-links">

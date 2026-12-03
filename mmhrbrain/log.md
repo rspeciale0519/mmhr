@@ -1319,3 +1319,4 @@ Full38069 exits0 with360 files/4068 tests. No test process remains live. Custome
 - 2026-11-28: Sizing, positioning and spacing polish on the public site (PR #49): one type and spacing scale, 30 owner-approved corrections. Type check, lint, 5,788 tests, and build passed. See journal/2026-11-28.md.
 - 2026-12-02: Questions sections on the public site (PR #49): heading on top, questions in two columns. Type check, lint, 5,790 tests, and build passed. See journal/2026-12-02.md.
 - 2026-12-03: Site-wide spacing sweep on the public site (PR #49): 12 fixes; dependency audit cleared with override bumps (tar, ws, cross-spawn). Type check, lint, 5,806 tests, and build passed. See journal/2026-12-03.md.
+- 2026-12-03: "Free to you" message toned down on the public site (PR #49) at the owner's request: fee demos and repeats removed outside `/why-its-free`. Type check, lint, 5,803 tests, and build passed. See journal/2026-12-03.md.

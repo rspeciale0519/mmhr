@@ -28,7 +28,23 @@ test("keeps the sign-up call to action and the payment roles", () => {
   expect(start?.textContent).toContain("Start your needs list");
   expect(container.textContent).toContain("Providers pay MMHR a referral fee");
   expect(container.textContent).toContain("Customers never pay MMHR");
-  expect(container.textContent).toContain("Buyers never pay");
+});
+
+test("says buyers never pay and fees never rank in two places only", () => {
+  // The owner asked for this message once in a short band (which links to
+  // /why-its-free) and once in the questions, not all over the page.
+  const { container } = render(<CobaltBody />);
+  const band = container.querySelector("#why-its-free");
+  expect(band?.querySelector('a[href="/why-its-free"]')).not.toBeNull();
+  expect(screen.getByText("Is MatchMaker HR free for buyers?")).toBeInTheDocument();
+
+  // Everything else on the page, minus those two places and the structured
+  // data (script tags, read by search engines only).
+  const rest = container.cloneNode(true) as HTMLElement;
+  rest.querySelectorAll('#why-its-free, #questions, script').forEach((element) => element.remove());
+  // "Free HRIS software brokerage" is the category label above the headline.
+  const text = (rest.textContent ?? "").replace("Free HRIS software brokerage", "");
+  expect(text).not.toMatch(/free|never pay|referral|\bfees?\b|who pays/i);
 });
 
 test("labels ranking figures as sample data", () => {

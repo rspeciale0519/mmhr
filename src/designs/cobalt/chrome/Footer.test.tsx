@@ -19,10 +19,13 @@ test("links to the four menu pages, contact, and the legal pages", () => {
   ]);
 });
 
-test("states the payment roles without unapproved claims", () => {
+test("states the payment roles in one short disclosure, without unapproved claims", () => {
   const { container } = render(<CobaltFooter />);
-  expect(container.textContent).toContain("Customers never pay MMHR.");
-  expect(container.textContent).toContain("it is never an input to rank");
+  expect(container.textContent).toContain(
+    "MMHR is a free HRIS software brokerage. Providers pay MMHR a referral fee, and it is never an input to rank.",
+  );
+  // The longer "Customers never pay MMHR" line lives on /why-its-free, not in every footer.
+  expect(container.textContent).not.toContain("Customers never pay MMHR");
 });
 
 test("shows the newsletter slot only when one is passed", () => {

@@ -438,18 +438,6 @@ a.co-btn-p:active,
 .co-board-wrap > * {
   min-width: 0;
 }
-.co-fee-note {
-  margin-top: 34px;
-  padding: 18px 20px;
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.co-fee-note > span:last-child {
-  min-width: 0;
-  flex: 1 1 12rem;
-}
 .co-lede {
   font-size: var(--co-fs-lede);
   line-height: 1.5;
@@ -639,44 +627,6 @@ a.co-btn-p:active,
   position: relative;
   margin: 0;
   overflow-wrap: break-word;
-}
-.co-rules3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  position: relative;
-  margin-top: 60px;
-  min-width: 0;
-}
-.co-rule {
-  padding: var(--co-pad-card);
-  border-radius: 24px;
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
-  backdrop-filter: blur(10px);
-}
-.co-rule h3 {
-  /* The card title style (.co-card-title), close under the icon. */
-  font-stretch: 115%;
-  font-weight: 700;
-  font-size: var(--co-fs-card);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin: 24px 0 10px;
-}
-.co-rule p {
-  color: rgba(255, 255, 255, 0.82);
-  font-size: var(--co-fs-body-sm);
-  margin: 0;
-}
-.co-ic {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.14);
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
 }
 .co-final {
   /* The closing call to action, the same on every page (the home page's
@@ -1495,10 +1445,6 @@ a.co-btn-p:active,
     gap: 30px;
     margin-top: 30px;
   }
-  .co-fee-note {
-    margin-top: 24px;
-    padding: 16px;
-  }
   .co-board {
     padding: 18px;
   }
@@ -1548,13 +1494,6 @@ a.co-btn-p:active,
   .co-blue {
     padding: 44px 22px;
     border-radius: 28px;
-  }
-  .co-rules3 {
-    grid-template-columns: 1fr;
-    margin-top: 30px;
-  }
-  .co-rule h3 {
-    margin-top: 20px;
   }
   /* Phones: the sentence and button go under the heading. */
   .co-final {

@@ -75,7 +75,7 @@ const rankRules = [
   {
     icon: "fee",
     title: "Fees are not an input",
-    body: "The referral fee is never an input to rank. Who pays MMHR, and how much, never changes results.",
+    body: "The referral fee is never an input to rank.",
   },
   {
     icon: "mask",
@@ -114,11 +114,11 @@ const questions = [
   },
   {
     question: "Can paying MMHR improve our rank?",
-    answer: "No. Rank comes from fit to each buyer's needs. The referral fee is never an input to rank, and who pays MMHR never changes results.",
+    answer: "No. Rank comes from fit to each buyer's needs. The referral fee is never an input to rank.",
   },
   {
     question: "When does a referral fee apply?",
-    answer: "Only when a buyer signs a contract with you. Buyers never pay MMHR. To discuss terms, contact the MMHR team.",
+    answer: "Only when a buyer signs a contract with you. To discuss terms, contact the MMHR team.",
   },
   {
     question: "When do buyers see our name?",

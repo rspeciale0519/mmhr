@@ -118,10 +118,6 @@ export function HowItWorksBody() {
               name is hidden, so the comparison is about fit, not about a brand you already know.
             </p>
             <p>
-              Fees stay out of it too. Providers pay MMHR a referral fee, and that fee is never an input to the
-              ranking. Who pays, and how much, never changes your results.
-            </p>
-            <p>
               You pick up to five contenders while the names are still masked. Then, when you review your
               requirements with an MMHR advisor, you see the names of the providers you picked. Matches you did
               not pick stay masked. MMHR records when the names are shown to you. That always happens before any
@@ -141,7 +137,7 @@ export function HowItWorksBody() {
       <PageSection
         id="advisor-review"
         title="What the advisor review is."
-        intro="A conversation with MMHR about your requirements, before anything is sent. It is free, like the rest of the service."
+        intro="A conversation with MMHR about your requirements, before anything is sent."
       >
         <RevealGroup className="co-page-copy co-hiw-review" stagger={120}>
           <p>
@@ -200,7 +196,7 @@ export function HowItWorksBody() {
 
       <CtaBand
         title="Start with your needs list."
-        body="Free for buyers. Customers never pay MMHR. You sign directly with the provider you choose."
+        body="You sign directly with the provider you choose."
       />
       {/* Watches every data-co-reveal="" in the server HTML above (the step
           parts in StepStory.tsx) and plays each entrance as it scrolls in. */}

@@ -51,7 +51,6 @@ const VIEW_NEWS: Record<View, string> = {
 };
 const SWAP_NEWS = `Sample swap: Provider ${SWAP_OUT} is out. The next match, Provider ${SWAP_IN}, is now a pick.`;
 const UNSWAP_NEWS = `Swap undone. Provider ${SWAP_OUT} is a pick again.`;
-const FEE_NOTE = "Referral fees are never an input to the score.";
 /** The swap offer, in the same words the page and the FAQ use. */
 const SWAP_NOTE = "Recognize one you already know and do not want? Swap it for another match.";
 
@@ -60,7 +59,7 @@ const cssVar = (name: string, value: string | number) => ({ [name]: value }) as 
 /**
  * A small hands-on comparison beside "What masked means": four sample
  * options ranked on fit, three of them picked by a sample buyer while the
- * names were still masked. Three controls:
+ * names were still masked. Two controls:
  *
  * - "Masked" / "After advisor review" (a two-button switch, aria-pressed):
  *   the names of the picked rows flip from "Masked" to letters, one row
@@ -70,9 +69,6 @@ const cssVar = (name: string, value: string | number) => ({ [name]: value }) as 
  *   offered when they recognize a pick they do not want. B is marked "Out"
  *   and the next match, D, becomes a pick and is named. "Undo swap" puts it
  *   back. Switching back to "Masked" also undoes it (no swap before names).
- * - "Show referral fees" (a toggle, aria-pressed): every row gets a
- *   "Pays MMHR a referral fee" chip, and the bars only shimmer in place,
- *   because the fee is never an input to the score.
  *
  * A polite live region says what changed. Everything is sample data
  * (labelled so), using the same letters and sample scores as the story
@@ -82,11 +78,10 @@ const cssVar = (name: string, value: string | number) => ({ [name]: value }) as 
 export function MaskDemo() {
   const [view, setView] = useState<View>("masked");
   const [swapped, setSwapped] = useState(false);
-  const [fees, setFees] = useState(false);
   const [news, setNews] = useState("");
 
   return (
-    <Spotlight className="co-gl co-hiw-mask" data-view={view} data-fees={fees ? "on" : "off"}>
+    <Spotlight className="co-gl co-hiw-mask" data-view={view}>
       <div className="co-hiw-mask-top">
         <div aria-label="Comparison view" className="co-hiw-seg-ctl" role="group">
           {/* The white pill slides under the pressed button. */}
@@ -138,14 +133,13 @@ export function MaskDemo() {
               <b className="co-hiw-score">{row.score}</b>
               {/* "Pick" (mint) or "Out" (struck through); empty when not picked. */}
               <span className="co-hiw-pick">{PICK_LABEL[state]}</span>
-              <span aria-hidden={!fees} className="co-hiw-fee">
-                Pays MMHR a referral fee
-              </span>
             </li>
           );
         })}
       </ol>
 
+      {/* The last block of the card: the swap offer, with its button on the
+          right once names are shown. */}
       <div className="co-hiw-swap">
         <p>{SWAP_NOTE}</p>
         {view === "named" ? (
@@ -162,23 +156,6 @@ export function MaskDemo() {
         ) : null}
       </div>
 
-      <div className="co-hiw-mask-foot">
-        <button
-          aria-pressed={fees}
-          className="co-hiw-switch"
-          onClick={() => {
-            setFees(!fees);
-            setNews(fees ? "Referral fees hidden." : `Referral fees shown. ${FEE_NOTE}`);
-          }}
-          type="button"
-        >
-          <span aria-hidden="true" className="co-hiw-switch-track">
-            <span className="co-hiw-switch-knob" />
-          </span>
-          Show referral fees
-        </button>
-        <p className="co-hiw-fee-note">{FEE_NOTE}</p>
-      </div>
       <p aria-live="polite" className="co-hiw-sr">
         {news}
       </p>

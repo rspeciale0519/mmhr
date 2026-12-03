@@ -11,7 +11,7 @@ import { homeFacts } from "./home-content";
  * one, so the number visibly counts and settles. With reduced motion, no
  * JavaScript, or before scrolling, the column already shows the value.
  *
- * `index` staggers the four numbers so they land one after another.
+ * `index` staggers the three numbers so they land one after another.
  */
 function Odometer({ from, value, index }: { from: number; value: number; index: number }) {
   // Count up (0..5) or down (9..0) from `from` to `value`, one step at a time.
@@ -33,14 +33,14 @@ function Odometer({ from, value, index }: { from: number; value: number; index: 
 }
 
 /**
- * The strip of four numbers under the hero: one needs list, up to five
- * contenders, one approved RFP, no fees for buyers. They are rules of the
- * service, so a skimmer gets the whole offer in one line.
+ * The strip of three numbers under the hero: one needs list, up to five
+ * contenders, one approved RFP. They are rules of the service, so a skimmer
+ * gets the whole offer in one line.
  *
  * The digits are decoration (aria-hidden); each item also carries the number
  * as visually hidden text, so screen readers read "1 needs list to answer...".
  *
- * Motion: the four cards rise in one after another (RevealGroup) while
+ * Motion: the three cards rise in one after another (RevealGroup) while
  * their digits roll; each card tilts toward the mouse with a light under the
  * cursor (Tilt), and its digit lifts on hover (home.css).
  */

@@ -15,18 +15,17 @@
 import type { QuestionAndAnswer } from "../pages/QuestionsAndAnswers";
 
 /**
- * The four numbers in the strip under the hero. These are rules of the
+ * The three numbers in the strip under the hero. These are rules of the
  * service, not statistics.
  *
  * `value` is the number shown. `from` is where its rolling digit starts when
- * the strip scrolls into view, so 1 and 5 count up and 0 counts down from 9
- * (see Odometer in HomeFacts.tsx).
+ * the strip scrolls into view, so each number counts up from 0 (see
+ * Odometer in HomeFacts.tsx).
  */
 export const homeFacts = [
   { value: 1, from: 0, label: "needs list to answer. Every matching option is scored against it." },
   { value: 5, from: 0, label: "contenders at most, and you pick them." },
   { value: 1, from: 0, label: "approved RFP, sent by MMHR to each provider you pick." },
-  { value: 0, from: 9, label: "fees for buyers. Customers never pay MMHR." },
 ] as const;
 
 /** Buyer situations MMHR fits, for the "Who it's for" section. */
@@ -57,11 +56,7 @@ export const buyerSituations = [
 export const homeQuestions: readonly QuestionAndAnswer[] = [
   {
     question: "Is MatchMaker HR free for buyers?",
-    answer: "Yes. Customers never pay MMHR. Providers pay MMHR a referral fee, which is how the service stays free for you.",
-  },
-  {
-    question: "Does the referral fee change which providers rank highest?",
-    answer: "No. The fee is never an input to the ranking. Every matching option is scored against your needs list, and who pays, and how much, never changes your results.",
+    answer: "Yes. Customers never pay MMHR. Providers pay MMHR a referral fee, and that fee is never an input to the ranking.",
   },
   {
     question: "Why are provider names hidden at first?",
@@ -81,6 +76,6 @@ export const homeQuestions: readonly QuestionAndAnswer[] = [
   },
   {
     question: "What do I need to get started?",
-    answer: "A free account and your needs list. The needs list asks about your company size, the HR modules you need, your must-haves, and your timeline.",
+    answer: "An account and your needs list. The needs list asks about your company size, the HR modules you need, your must-haves, and your timeline.",
   },
 ];
