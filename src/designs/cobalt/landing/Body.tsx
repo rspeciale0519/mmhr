@@ -18,13 +18,6 @@ import { sixSteps } from "./sample-ranking";
 import "./home.css";
 
 /**
- * The four short labels above the hero headline (styles.css .co-hero-meta:
- * one row of four on wide screens, two by two on phones). The last two
- * repeat facts the page already states in the six steps below.
- */
-const heroMeta = ["MatchMaker HR", "Free HRIS software brokerage", "Every match scored on fit", "One approved RFP"];
-
-/**
  * A decorative set of thin orbit rings (no meaning, hidden from screen
  * readers). Used behind the hero, in "Who it's for" and on the blue band,
  * inside <Parallax> so it drifts at its own depth while the page scrolls.
@@ -56,9 +49,9 @@ function Orbits({ className }: { className: string }) {
  *
  * Motion (toolkit in ../motion; every effect has a still version for
  * reduced motion and works in every browser):
- * - Hero: headline words rise on paint, then the meta row, lede and
- *   buttons; the main button leans toward the mouse (Magnetic); the
- *   demo card has a cursor light and its 3D field leans toward the pointer.
+ * - Hero: headline words rise on paint, then the lede and buttons; the
+ *   main button leans toward the mouse (Magnetic); the demo card has a
+ *   cursor light and its 3D field leans toward the pointer.
  * - Section headings rise word by word as they scroll in (SplitText).
  * - Cards enter in a stagger (Reveal / RevealGroup, varied variants) and
  *   tilt toward the mouse with a light under the cursor (Tilt / Spotlight);
@@ -80,13 +73,6 @@ export function CobaltBody() {
             widen the page (phones would otherwise zoom out). */}
         <div aria-hidden="true" className="co-home-bleed">
           <Orbits className="co-home-orbits-hero" />
-        </div>
-        <div className="co-hero-meta">
-          {heroMeta.map((text, index) => (
-            <span className="co-enter" key={text} style={{ ["--co-delay" as string]: `${index * 70}ms` }}>
-              {text}
-            </span>
-          ))}
         </div>
         {/* The headline's words rise one after another as soon as the page
             paints ("load": pure CSS, also without JavaScript). The words

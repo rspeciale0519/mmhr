@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { usePathname } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { flushFrames, installMotionDoubles, setMedia } from "../motion/test-helpers";
+import { flushFrames, installMotionDoubles } from "../motion/test-helpers";
 import { CobaltNav } from "./Nav";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
@@ -166,32 +166,34 @@ describe("menu motion", () => {
     expect(list).toHaveAttribute("data-co-ind", "off");
   });
 
-  test("hides on the way down, comes back on the way up, and never near the top", () => {
+  test("turns on the frosted bar once the page moves, and off again at the top", () => {
     scrollTo(0);
     renderNavAt("/");
     const header = screen.getByRole("banner");
     flushFrames();
+    expect(header).not.toHaveAttribute("data-co-scrolled");
     scrollTo(60);
-    expect(header).not.toHaveAttribute("data-co-hide");
     expect(header).toHaveAttribute("data-co-scrolled");
-    scrollTo(400);
-    expect(header).toHaveAttribute("data-co-hide");
-    scrollTo(380);
-    expect(header).not.toHaveAttribute("data-co-hide");
+    scrollTo(0);
+    expect(header).not.toHaveAttribute("data-co-scrolled");
   });
 
-  test("never hides while the phone menu is open or focus is inside the menu", () => {
+  test("stays in view for the whole scroll: scrolling down never hides it", () => {
     scrollTo(0);
     renderNavAt("/");
     const header = screen.getByRole("banner");
+    // Several steady steps down the page, the pattern that used to slide
+    // the menu away. Nothing on the header may move or hide it now.
+    for (const y of [200, 400, 800, 1600, 3200]) {
+      scrollTo(y);
+      expect(header).not.toHaveAttribute("data-co-hide");
+      expect(header.style.translate).toBe("");
+    }
+    // The phone menu still opens and closes while the page is scrolled.
     fireEvent.click(menuButton());
-    scrollTo(800);
-    expect(header).not.toHaveAttribute("data-co-hide");
-
+    expect(menuButton()).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(menuButton());
-    menuButton().focus();
-    scrollTo(1600);
-    expect(header).not.toHaveAttribute("data-co-hide");
+    expect(menuButton()).toHaveAttribute("aria-expanded", "false");
   });
 
   test("writes page reading progress on the progress line", () => {
@@ -201,14 +203,5 @@ describe("menu motion", () => {
     scrollTo(500);
     const line = screen.getByRole("banner").querySelector<HTMLElement>(".co-nav-progress")!;
     expect(line.style.getPropertyValue("--co-progress")).toBe("0.5000");
-  });
-
-  test("with reduced motion the menu stays put", () => {
-    setMedia({ reduce: true });
-    scrollTo(0);
-    renderNavAt("/");
-    scrollTo(300);
-    scrollTo(900);
-    expect(screen.getByRole("banner")).not.toHaveAttribute("data-co-hide");
   });
 });

@@ -12,13 +12,27 @@
 
 /* ---- Top menu ------------------------------------------------------------ */
 
-/* Anchor links (#section) land below the sticky menu, not under it. */
-html.co:has(.co-nav) {
-  scroll-padding-top: 88px;
+/* --co-nav-stuck: how far down the window the stuck menu reaches, i.e. the
+   bottom edge of its frosted bar once the page has scrolled (measured in
+   Chromium: 64px, and 54px at 600px and narrower, set in the
+   `max-width: 600px` block at the end of this part).
+   Anything else that pins itself while the page scrolls must stick below
+   this line, not under the menu: the Resources checklist bar
+   (resources.css, --co-res-pin) and the How it works 3D stage
+   (how-it-works.css, --hiw-top) both build on it. */
+.co {
+  --co-nav-stuck: 64px;
 }
 
-/* The menu stays in view while the page scrolls. It keeps the same height
-   in the page flow at all times, so nothing below it ever jumps.
+/* Anchor links (#section) land below the stuck menu, not under it: the
+   browser keeps the menu's height plus 24px of air clear above the target. */
+html.co:has(.co-nav) {
+  scroll-padding-top: calc(var(--co-nav-stuck) + 24px);
+}
+
+/* The menu stays stuck to the top of the window for the whole page, on
+   every public page. It keeps the same height in the page flow at all
+   times, so nothing below it ever jumps when it sticks.
    `top: -12px` lets the empty strip above the bar slide out of view once the
    page scrolls, which is what makes the stuck menu shorter. */
 .co-nav {
@@ -133,14 +147,6 @@ html.co:has(.co-nav) {
   opacity: 1;
 }
 
-/* Hide on the way down, back on the way up (chrome/Nav.tsx decides; it
-   never hides while the phone menu is open or focus is in the header). */
-.co-nav {
-  transition: translate 0.45s var(--co-ease);
-}
-.co-nav[data-co-hide] {
-  translate: 0 calc(-100% - 6px);
-}
 /* Without scroll-driven CSS, JavaScript fades the frosted bar in: hidden
    at the very top, shown once the page has moved (data-co-scrolled). */
 @supports not (animation-timeline: scroll()) {
@@ -299,6 +305,10 @@ html.co:has(.co-nav) {
   }
 }
 @media (max-width: 600px) {
+  /* The phone bar is shorter (see --co-nav-stuck at the top of this part). */
+  .co {
+    --co-nav-stuck: 54px;
+  }
   .co-nav {
     top: -8px;
     padding-top: 8px;
@@ -637,7 +647,6 @@ html.co:has(.co-nav) {
   .co-pills > li.co-pills-ind,
   .co-pills[data-co-ind-ready] > li.co-pills-ind,
   .co-nav-progress,
-  .co-nav,
   .co-foot .co-foot-links a::after {
     transition: none;
   }

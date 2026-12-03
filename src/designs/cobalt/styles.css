@@ -408,24 +408,6 @@ a.co-btn-p:active,
   letter-spacing: var(--co-track-display);
   color: var(--co-cobalt);
 }
-.co-hero-meta {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 24px;
-  margin-bottom: 34px;
-  min-width: 0;
-}
-.co-hero-meta span {
-  grid-column: span 3;
-  font-size: 13.5px;
-  color: var(--co-mute);
-  padding-top: 12px;
-  border-top: 1.5px solid var(--co-navy);
-}
-.co-hero-meta span:first-child {
-  color: var(--co-navy);
-  font-weight: 600;
-}
 .co-board-wrap {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -1427,15 +1409,6 @@ a.co-btn-p:active,
   }
   .co-hero {
     padding: 16px 0 0;
-  }
-  .co-hero-meta {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .co-hero-meta span {
-    grid-column: span 1;
-    font-size: var(--co-fs-label);
   }
   .co-h1 {
     margin: 0;

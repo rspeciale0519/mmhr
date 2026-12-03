@@ -39,12 +39,17 @@ test("says buyers never pay and fees never rank in two places only", () => {
   expect(screen.getByText("Is MatchMaker HR free for buyers?")).toBeInTheDocument();
 
   // Everything else on the page, minus those two places and the structured
-  // data (script tags, read by search engines only).
+  // data (script tags, read by search engines only). Only the one question
+  // row is taken out, not the whole "Common questions" section, so the
+  // section's heading, intro and other answers are checked too.
   const rest = container.cloneNode(true) as HTMLElement;
-  rest.querySelectorAll('#why-its-free, #questions, script').forEach((element) => element.remove());
-  // "Free HRIS software brokerage" is the category label above the headline.
-  const text = (rest.textContent ?? "").replace("Free HRIS software brokerage", "");
-  expect(text).not.toMatch(/free|never pay|referral|\bfees?\b|who pays/i);
+  rest.querySelectorAll("#why-its-free, script").forEach((element) => element.remove());
+  const freeQuestion = [...rest.querySelectorAll(".co-qa-item")].filter((row) =>
+    row.textContent?.includes("Is MatchMaker HR free for buyers?"),
+  );
+  expect(freeQuestion).toHaveLength(1);
+  freeQuestion[0].remove();
+  expect(rest.textContent).not.toMatch(/free|never pay|referral|\bfees?\b|who pays/i);
 });
 
 test("labels ranking figures as sample data", () => {

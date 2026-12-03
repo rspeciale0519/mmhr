@@ -82,8 +82,11 @@
 .co-hiw-story {
   /* The stage's top edge once it sticks. Every step's text lines up with
      it: step 01 when the story first sticks, any step after a jump from
-     the rail. StepStory.tsx reads this value from .co-hiw-sticky's `top`. */
-  --hiw-top: 96px;
+     the rail. StepStory.tsx reads this value from .co-hiw-sticky's `top`.
+     It is 32px below the stuck site menu (--co-nav-stuck, pages.css), so
+     the stage never slides under the menu: 96px on the wide screens that
+     show the stage. */
+  --hiw-top: calc(var(--co-nav-stuck) + 32px);
   /* The stage's height, and the rail of buttons under it. */
   --hiw-stage-h: min(560px, calc(100vh - 196px));
   --hiw-ctrl-h: 44px;
@@ -112,7 +115,7 @@
   padding: 0 0 56px 28px;
   border-left: 2px solid var(--co-line);
   /* A link to #step-03 (the list in the hero) lands with the step's top
-     at --hiw-top: the page already keeps 88px clear for the menu
+     at --hiw-top: the page already keeps the menu plus 24px clear
      (scroll-padding-top in pages.css), plus this 8px. */
   scroll-margin-top: 8px;
   transition: border-color 0.2s ease-out;

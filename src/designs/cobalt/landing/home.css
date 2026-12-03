@@ -26,10 +26,14 @@
 .co-hero {
   isolation: isolate;
 }
-/* The four short facts above the headline are labels: one size, the
-   site's label size (13px). */
-.co-hero .co-hero-meta span {
-  font-size: var(--co-fs-label);
+/* Space between the menu and the headline: the same gap every other menu
+   page leaves above its title (--co-gap-pagetop, 28px on a phone growing
+   to 56px on a desktop; PageHero's .co-page-hero in pages.css uses it), so
+   the top of the home page lines up with the rest of the site.
+   "section.co-hero" (element + class) outranks styles.css's plain .co-hero
+   padding, including its phone rule, whichever file loads first. */
+section.co-hero {
+  padding-top: var(--co-gap-pagetop);
 }
 /* The demo card is about 860px tall and the text column beside it much
    shorter. Instead of leaving a tall empty area under the buttons, the text
@@ -39,7 +43,9 @@
 @media (min-width: 601px) {
   .co-hero .co-board-wrap > :first-child {
     position: sticky;
-    top: var(--co-gap-heading);
+    /* Stick just below the top menu, which now stays in view while the page
+       scrolls. --co-nav-stuck (pages.css) is where the stuck menu bar ends. */
+    top: calc(var(--co-nav-stuck) + var(--co-gap-heading));
   }
 }
 /* The stage takes a drag sideways (to spin the field) but leaves vertical
@@ -574,12 +580,6 @@
 
 /* ---- Phone ---------------------------------------------------------------- */
 @media (max-width: 600px) {
-  /* The four facts above the headline: a clean two-by-two grid. Every row
-     is as tall as the tallest label, so the rule lines on top of the four
-     labels sit at even heights. */
-  .co-hero .co-hero-meta {
-    grid-auto-rows: 1fr;
-  }
   /* The three numbers: one card per row (three side by side would be too
      narrow for the labels, and two by two would leave one card alone).
      Inside each card the digit sits to the left of its label, so the three

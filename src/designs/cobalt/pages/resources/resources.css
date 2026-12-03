@@ -59,28 +59,18 @@
    (solid white, no blur or see-through glass) with a soft shadow along its
    edge.
 
-   --co-res-pin is where it sticks: the menu's visible bottom edge plus a
-   small gap. The menu (chrome/Nav.tsx) slides away on the way down and
-   comes back on the way up; while it is away (data-co-hide on .co-nav) the
-   bar moves up to the top of the window instead, and while the menu is
-   back it sits below it again, never under it. The move is a transition on
-   `top` with the menu's own duration and easing (see "Movement"), so the
-   two travel together and nothing jumps. `top` only has an effect while
-   the bar is actually stuck, so the bar never moves away from the heading
-   while it is still in its place in the flow.
+   --co-res-pin is where it sticks: 20px below the stuck site menu's
+   visible bottom edge (--co-nav-stuck, pages.css), so it always sits
+   below the menu, never under it. `top` only has an effect while the bar
+   is actually stuck, so the bar never moves away from the heading while
+   it is still in its place in the flow.
 
    --co-res-reach is how far the stuck bar's white backing reaches up
    above the bar (see "While stuck" below): to 8px under the menu's bottom
-   edge while the menu shows, and past the top of the window while it is
-   away. */
+   edge. */
 .co-res-check {
-  /* The menu's visible bottom is 64px on wide screens (measured). */
-  --co-res-pin: 84px;
+  --co-res-pin: calc(var(--co-nav-stuck) + 20px);
   --co-res-reach: 28px;
-}
-html.co:has(.co-nav[data-co-hide]) .co-res-check {
-  --co-res-pin: 12px;
-  --co-res-reach: 40px;
 }
 .co-res-pin {
   position: sticky;
@@ -694,13 +684,6 @@ html.co:has(.co-nav[data-co-hide]) .co-res-check {
 /* ---- Movement ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The stuck progress bar travels with the menu as it hides and returns:
-     the same 0.45s and easing as `.co-nav` in pages.css. (With reduced
-     motion the menu never hides, so the bar never needs to move.) */
-  .co-res-pin,
-  .co-res-prog::before {
-    transition: top 0.45s var(--co-ease);
-  }
   /* Ticking: the box pops, the tick draws itself (above), the number
      nudges. */
   .co-res-cb:checked + .co-res-box {
@@ -796,15 +779,11 @@ html.co:has(.co-nav[data-co-hide]) .co-res-check {
 /* ---- Phones -------------------------------------------------------------- */
 
 @media (max-width: 600px) {
-  /* The phone menu is shorter (visible bottom 54px, measured; 64px down
-     to 601px wide): the bar sticks 18px below it. */
+  /* The phone menu is shorter (--co-nav-stuck is 54px here): the bar
+     sticks 18px below it, its backing reaching to 8px under the menu. */
   .co-res-check {
-    --co-res-pin: 72px;
+    --co-res-pin: calc(var(--co-nav-stuck) + 18px);
     --co-res-reach: 26px;
-  }
-  html.co:has(.co-nav[data-co-hide]) .co-res-check {
-    --co-res-pin: 10px;
-    --co-res-reach: 36px;
   }
 }
 @media (max-width: 760px) {

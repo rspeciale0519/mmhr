@@ -6,20 +6,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { BrandMark } from "../BrandMark";
 import { onScrollFrame } from "../motion/frame";
-import { motionAllowed } from "../motion/media";
 import { Magnetic } from "../motion/pointer";
 import { useScrollProgress } from "../motion/scroll";
 import { isCurrentPage, siteAccountLinks, siteMenuLinks } from "./site-links";
 
 /** The id that ties the phone menu button to the panel it opens. */
 const menuPanelId = "co-site-menu";
-
-/** Below this many px from the top the menu always shows. */
-const ALWAYS_SHOWN_ABOVE = 120;
-/** Px of steady downward scrolling before the menu slides away. */
-const HIDE_AFTER = 28;
-/** Px of upward scrolling before it comes back. */
-const SHOW_AFTER = 6;
 
 /**
  * Moves the white pill in the page links (.co-pills) to one link.
@@ -56,9 +48,9 @@ function placePill(list: HTMLUListElement, link: HTMLAnchorElement | null) {
  * - One white pill glides between the page links as you hover or Tab
  *   through them, and settles back on the current page.
  * - A thin line along the bar's bottom edge fills as you read down the page.
- * - Scrolling down slides the menu away; scrolling up brings it back. It
- *   never hides near the top, while the phone menu is open, or while focus
- *   is inside it, and never with reduced motion.
+ * - The menu stays stuck to the top of the window for the whole page
+ *   (`position: sticky` in pages.css). Once the page scrolls, a frosted bar
+ *   fades in behind it so the page text passing underneath stays readable.
  * - "Start free" leans toward the mouse (Magnetic).
  * Without JavaScript the menu is the plain sticky bar with static pills.
  *
@@ -78,11 +70,6 @@ export function CobaltNav() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pillsRef = useRef<HTMLUListElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
-  // Read by the scroll loop, which outlives renders.
-  const openRef = useRef(open);
-  useEffect(() => {
-    openRef.current = open;
-  });
 
   useScrollProgress(progressRef, { page: true });
 
@@ -149,54 +136,28 @@ export function CobaltNav() {
     };
   }, [pathname]);
 
-  // Scroll: mark the bar as scrolled (frosted background, progress line) and
-  // hide it on the way down, show it on the way up.
+  // Scroll: once the page has moved more than 8px, mark the bar as scrolled
+  // (data-co-scrolled). pages.css uses that to show the frosted background
+  // and the progress line. The menu itself never moves: CSS keeps it stuck
+  // to the top of the window for the whole page.
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
+    // Tells pages.css that this script runs, so it may hide the frosted bar
+    // at the very top (without JavaScript the bar simply always shows).
     header.setAttribute("data-co-js", "");
-    const canHide = motionAllowed();
     let y = 0;
-    let lastY = window.scrollY;
-    let down = 0;
-    let up = 0;
-    let hidden = false;
-
-    const show = () => {
-      hidden = false;
-      header.removeAttribute("data-co-hide");
-    };
     const stop = onScrollFrame({
       read: () => {
         y = window.scrollY;
       },
       write: () => {
-        const delta = y - lastY;
-        lastY = y;
         header.toggleAttribute("data-co-scrolled", y > 8);
-        if (delta > 0) {
-          down += delta;
-          up = 0;
-        } else if (delta < 0) {
-          up -= delta;
-          down = 0;
-        }
-        const mustShow = !canHide || y < ALWAYS_SHOWN_ABOVE || openRef.current || header.contains(document.activeElement);
-        if (mustShow || up > SHOW_AFTER) {
-          if (hidden) show();
-        } else if (down > HIDE_AFTER && !hidden) {
-          hidden = true;
-          header.setAttribute("data-co-hide", "");
-        }
       },
     });
-    // Tabbing into the hidden menu brings it straight back.
-    header.addEventListener("focusin", show);
     return () => {
       stop();
-      header.removeEventListener("focusin", show);
       header.removeAttribute("data-co-js");
-      header.removeAttribute("data-co-hide");
     };
   }, []);
 
