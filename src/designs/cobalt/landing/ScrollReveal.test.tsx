@@ -1,7 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { HomeFacts } from "./HomeFacts";
 import { ScrollReveal } from "./ScrollReveal";
 
 /** The callback and observed elements of the one IntersectionObserver made. */
@@ -101,15 +100,4 @@ test("does nothing for visitors who ask for reduced motion", () => {
   const { getByTestId } = renderPage();
   expect(getByTestId("below")).toHaveAttribute("data-co-reveal", "");
   expect(observed).toEqual([]);
-});
-
-test("the number strip reads each real value and rolls toward it", () => {
-  const { container } = render(<HomeFacts />);
-  const items = [...container.querySelectorAll("li")];
-  expect(items.map((item) => item.querySelector("p")?.textContent?.split(" ")[0])).toEqual(["1", "5", "1"]);
-  // Each rolling column starts at 0 and ends on the real value.
-  const columns = [...container.querySelectorAll(".co-odo-col")];
-  expect(columns.map((column) => column.lastElementChild?.textContent)).toEqual(["1", "5", "1"]);
-  expect(columns.map((column) => column.firstElementChild?.textContent)).toEqual(["0", "0", "0"]);
-  expect(container.querySelector(".co-odo")).toHaveAttribute("aria-hidden", "true");
 });

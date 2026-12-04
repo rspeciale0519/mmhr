@@ -67,4 +67,13 @@ describe("why-its-free layout fixes", () => {
       /@media \(min-width: 900px\)\s*\{\s*\.co-wif-nots\s*\{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/,
     );
   });
+
+  test("'does not do': from 900px a last row alone in its line spans both columns (no empty cell)", () => {
+    // Five rows fill 1 2 / 3 4 / 5; the fifth runs across both columns, so
+    // the list ends in a full-width row instead of an empty right cell.
+    // The span rule must sit inside the same 900px block as the two columns.
+    expect(css).toMatch(
+      /@media \(min-width: 900px\)\s*\{\s*\.co-wif-nots\s*\{[^}]*\}[^@]*\.co-wif-nots > li:nth-child\(odd\):last-child\s*\{\s*grid-column:\s*1 \/ -1;/,
+    );
+  });
 });

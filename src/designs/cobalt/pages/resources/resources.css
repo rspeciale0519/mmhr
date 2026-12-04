@@ -671,12 +671,13 @@
   color: var(--co-ink2);
 }
 
-/* The one-line "coming next" note under the glossary. */
+/* The one-line "coming next" note under the glossary. It has no width cap,
+   so it (and its top rule) spans the full content width and both edges line
+   up with the two-column term grid above it. The text stays left-aligned. */
 .co-res-next {
   margin: 36px 0 0;
   padding-top: 20px;
   border-top: 1px solid var(--co-line);
-  max-width: 680px;
   font-size: var(--co-fs-body-sm);
   color: var(--co-ink2);
 }

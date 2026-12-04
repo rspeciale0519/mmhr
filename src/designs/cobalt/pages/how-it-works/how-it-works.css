@@ -893,9 +893,33 @@
   font-size: 14px;
 }
 
-/* The advisor review text: a little wider measure. */
+/* The advisor review text: two paragraphs.
+   - Narrower than 900px: one column, the paragraphs one under the other
+     (each keeps the 16px space below it from .co-page-copy p).
+   - 900px and wider: two equal columns side by side across the full content
+     width, so the right side of the section is not left empty. The gap
+     between them is the shared heading gap (--co-gap-heading, 36px at 1440),
+     the same as the two question columns (.co-qa in pages.css). Each column
+     is about 620px wide at 1440, still a readable line length.
+     `align-items: start` lines up the tops of the two paragraphs.
+   `max-width: none` lifts the 680px cap that .co-page-copy sets for single
+   blocks of running text. */
 .co-hiw-review {
-  max-width: 760px;
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .co-hiw-review {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--co-gap-heading);
+    align-items: start;
+  }
+  /* Side by side, the first paragraph needs no space below it (the space
+     between the columns is the column gap). Without this its 16px bottom
+     margin would make the row taller and add a gap under the section. */
+  .co-hiw-review > :first-child {
+    margin-bottom: 0;
+  }
 }
 /* The last paragraph of a text block adds no space of its own, so the
    next section starts exactly one section gap (--co-gap-section) below. */

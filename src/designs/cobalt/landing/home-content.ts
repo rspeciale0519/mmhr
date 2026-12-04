@@ -15,12 +15,11 @@
 import type { QuestionAndAnswer } from "../pages/QuestionsAndAnswers";
 
 /**
- * The three numbers in the strip under the hero. These are rules of the
- * service, not statistics.
+ * The three numbers in the hero's left column, under the buttons. These are
+ * rules of the service, not statistics.
  *
- * `value` is the number shown. `from` is where its rolling digit starts when
- * the strip scrolls into view, so each number counts up from 0 (see
- * Odometer in HomeFacts.tsx).
+ * `value` is the number shown. `from` is where its rolling digit starts, so
+ * each number counts up from 0 (see Odometer in HomeFacts.tsx).
  */
 export const homeFacts = [
   { value: 1, from: 0, label: "needs list to answer. Every matching option is scored against it." },

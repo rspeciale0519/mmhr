@@ -43,7 +43,8 @@ function Orbits({ className }: { className: string }) {
  *
  * The home page introduces each topic briefly and links to the menu page
  * that covers it in depth:
- *   hero with the live matching demo -> four-number strip -> who it's for ->
+ *   hero (lede, buttons and three numbers beside the live matching demo) ->
+ *   who it's for ->
  *   how it works (/how-it-works) -> why it's free (/why-its-free) ->
  *   for providers (/for-providers) -> common questions -> closing call to action.
  *
@@ -93,12 +94,16 @@ export function CobaltBody() {
                 <Link className="co-btn co-btn-g" href="/how-it-works">How ranking works</Link>
               </Magnetic>
             </div>
+            {/* The three numbers (one needs list, up to five contenders, one
+                approved RFP) as a compact list under the buttons. They used
+                to be a separate strip under the hero; here they fill the
+                column beside the tall demo card instead of leaving it
+                mostly empty. */}
+            <HomeFacts />
           </div>
           <MatchDemo />
         </div>
       </section>
-
-      <HomeFacts />
 
       {/* Who it's for: the shared section heading row (.co-sech, styles.css:
           heading on the left, intro on the right level with the heading's

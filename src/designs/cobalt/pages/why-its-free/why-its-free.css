@@ -113,10 +113,11 @@
 
 /* "What MMHR does not do": the rows use the full width of the page. Each
    row is a Spotlight inside a Reveal (it slides in from the left).
-   - 900px and wider: two columns. The rows fill across, left then right
-     (1 2 / 3 4 / 5), so the fifth row sits in the left column at the same
-     width as the others, never stretched across both columns. Rows in the
-     same line are equally tall (the grid stretches them).
+   - 900px and wider: two columns. The rows fill across in reading order,
+     left then right (1 2 / 3 4 / 5). When the count is odd, the last row
+     spans both columns, so both edges of the list line up and no cell is
+     left empty at the bottom right. Rows in the same line are equally tall
+     (the grid stretches them).
    - Narrower: one column. */
 .co-wif-nots {
   list-style: none;
@@ -129,6 +130,13 @@
   .co-wif-nots {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 20px;
+  }
+  /* The last row, only when it is alone in its line (an odd count such as
+     five): it runs from the first column line to the last (1 / -1), the full
+     width of the list. With an even count every line is full and nothing
+     spans. */
+  .co-wif-nots > li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
   }
 }
 .co-wif-nots > li {

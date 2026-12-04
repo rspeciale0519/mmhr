@@ -1322,3 +1322,4 @@ Full38069 exits0 with360 files/4068 tests. No test process remains live. Custome
 - 2026-12-03: "Free to you" message toned down on the public site (PR #49) at the owner's request: fee demos and repeats removed outside `/why-its-free`. Type check, lint, 5,803 tests, and build passed. See journal/2026-12-03.md.
 - 2026-12-03: Home label row removed and top menu kept in view while scrolling (PR #49), at the owner's request. Type check, lint, 5,802 tests, and build passed. See journal/2026-12-03.md.
 - 2026-12-03: Six steps info card on the home page widened to the full step row (PR #49). Type check, lint, 5,802 tests, and build passed. See journal/2026-12-03.md.
+- 2026-12-04: Four spacing gaps fixed on the public site (PR #49); dompurify override bumped to clear the dependency audit. Type check, lint, 5,806 tests, and build passed. See journal/2026-12-04.md.

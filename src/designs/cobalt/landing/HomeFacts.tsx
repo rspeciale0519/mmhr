@@ -1,4 +1,4 @@
-import { RevealGroup, Tilt } from "../motion";
+import { RevealGroup } from "../motion";
 import { homeFacts } from "./home-content";
 
 /**
@@ -6,10 +6,14 @@ import { homeFacts } from "./home-content";
  * (for 5: 0, 1, 2, 3, 4, 5) inside a window one digit tall. home.css slides
  * the column up so the last digit, the real value, sits in the window.
  *
- * When the strip scrolls into view (RevealGroup sets `data-co-reveal="in"`
- * on the list), the column starts at its first digit and slides to the last
- * one, so the number visibly counts and settles. With reduced motion, no
- * JavaScript, or before scrolling, the column already shows the value.
+ * The column starts at its first digit and slides to the last one, so the
+ * number visibly counts and settles (home.css, "Movement"):
+ * - if the list is on screen when the page loads, the roll plays right
+ *   after the hero's buttons appear;
+ * - if the list is still below the screen, it waits and rolls when it
+ *   scrolls into view (RevealGroup sets `data-co-reveal="in"` on the list).
+ * With reduced motion, no JavaScript, or once the roll has played, the
+ * column simply shows the value.
  *
  * `index` staggers the three numbers so they land one after another.
  */
@@ -33,31 +37,31 @@ function Odometer({ from, value, index }: { from: number; value: number; index: 
 }
 
 /**
- * The strip of three numbers under the hero: one needs list, up to five
- * contenders, one approved RFP. They are rules of the service, so a skimmer
- * gets the whole offer in one line.
+ * The three numbers in the hero's left column, under the two buttons: one
+ * needs list, up to five contenders, one approved RFP. They are rules of
+ * the service, so a skimmer gets the whole offer at a glance.
+ *
+ * Layout (home.css, "Three numbers in the hero"): a compact list, one row
+ * per number, the big digit on the left and its sentence beside it, with a
+ * thin line between rows. On phones it sits in the same place: under the
+ * buttons and above the demo card.
  *
  * The digits are decoration (aria-hidden); each item also carries the number
  * as visually hidden text, so screen readers read "1 needs list to answer...".
- *
- * Motion: the three cards rise in one after another (RevealGroup) while
- * their digits roll; each card tilts toward the mouse with a light under the
- * cursor (Tilt), and its digit lifts on hover (home.css).
+ * The list itself is named "MatchMaker HR at a glance" for screen readers.
  */
 export function HomeFacts() {
   return (
-    <section className="co-home-facts" aria-label="MatchMaker HR at a glance">
-      <RevealGroup as="ul" stagger={90}>
-        {homeFacts.map((fact, index) => (
-          <Tilt as="li" innerClassName="co-gl co-home-fact" key={fact.label} max={5} spotlight>
-            <Odometer from={fact.from} value={fact.value} index={index} />
-            <p>
-              <span className="co-home-vh">{fact.value} </span>
-              {fact.label}
-            </p>
-          </Tilt>
-        ))}
-      </RevealGroup>
-    </section>
+    <RevealGroup aria-label="MatchMaker HR at a glance" as="ul" className="co-home-facts" stagger={90}>
+      {homeFacts.map((fact, index) => (
+        <li key={fact.label}>
+          <Odometer from={fact.from} value={fact.value} index={index} />
+          <p>
+            <span className="co-home-vh">{fact.value} </span>
+            {fact.label}
+          </p>
+        </li>
+      ))}
+    </RevealGroup>
   );
 }

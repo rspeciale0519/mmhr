@@ -35,12 +35,26 @@
 section.co-hero {
   padding-top: var(--co-gap-pagetop);
 }
-/* The demo card is about 860px tall and the text column beside it much
-   shorter. Instead of leaving a tall empty area under the buttons, the text
-   column stays in view (sticky) while the visitor scrolls down the demo,
-   and comes to rest level with the demo's bottom edge. Two-column layouts
-   only: on phones the column sits above the demo. */
-@media (min-width: 601px) {
+/* The demo card is about 860px tall (944px on a tablet). The text column
+   beside it (lede, buttons and the three numbers, HomeFacts.tsx) is about
+   560px tall at 1440px wide and 630px at 1024px, so it is still clearly
+   shorter. It stays in view (sticky) while the visitor scrolls down the
+   demo, and comes to rest level with the demo's bottom edge. Two-column
+   layouts only: on phones the column sits above the demo.
+
+   A sticky column must fit in the window below the stuck menu, or its
+   bottom (the last number) would be cut off until the column comes to rest.
+   So it is sticky only where the window is tall enough for the column at
+   that width. Measured need (sticky top + column height):
+   - 1200px wide and up: at most 711px, so windows 740px tall and up
+     (a 1366x768 laptop, 1440x800);
+   - 820 to 1199px wide: at most 757px, so windows 780px tall and up
+     (a 1024x700 window is too short: the column then simply scrolls with
+     the page);
+   - 601 to 819px wide (narrow column, more lines): up to 1006px, so only
+     windows 1040px tall and up. */
+@media (min-width: 601px) and (min-height: 1040px), (min-width: 820px) and (min-height: 780px),
+  (min-width: 1200px) and (min-height: 740px) {
   .co-hero .co-board-wrap > :first-child {
     position: sticky;
     /* Stick just below the top menu, which now stays in view while the page
@@ -150,29 +164,35 @@ section.co-hero {
   opacity: 0.7;
 }
 
-/* ---- Three numbers under the hero ---------------------------------------- */
-/* One row of three cards on tablets and wider. On phones the cards stack
-   in one column (see "Phone" below), each with its digit beside its label. */
+/* ---- Three numbers in the hero (HomeFacts.tsx) ----------------------------- */
+/* A compact list under the hero's two buttons: one row per number, the big
+   digit on the left and its sentence beside it, a thin line above each row.
+   No cards: it is part of the hero text, not a separate block.
+
+   The list is a two-column grid (digit | sentence). Each row (li) spans
+   both columns and passes them on to its own children with `subgrid`, so
+   all three sentences start at the same left edge even though the digits
+   are not equally wide ("1" is narrower than "5"). */
 .co-home-facts {
-  margin-top: var(--co-gap-section);
-}
-.co-home-facts ul {
   list-style: none;
-  margin: 0;
+  margin: var(--co-gap-heading) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: auto minmax(0, 1fr);
 }
-.co-home-fact {
-  padding: var(--co-pad-card);
-  border-radius: 22px;
-  min-width: 0;
+.co-home-facts li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: var(--co-pad-card);
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--co-line);
 }
 .co-home-facts p {
-  margin: 14px 0 0;
-  max-width: 30ch;
+  margin: 0;
   font-size: var(--co-fs-body-sm);
+  line-height: 1.5;
   color: var(--co-ink2);
 }
 
@@ -190,8 +210,6 @@ section.co-hero {
   line-height: 1;
   letter-spacing: var(--co-track-display);
   color: var(--co-cobalt);
-  transform-origin: left bottom;
-  transition: translate 0.5s var(--co-spring), scale 0.5s var(--co-spring), font-weight 0.4s var(--co-ease);
 }
 .co-odo-col {
   display: flex;
@@ -201,12 +219,6 @@ section.co-hero {
 .co-odo-col > span {
   display: block;
   height: 1em;
-}
-/* Hover: the digit lifts, grows a little and turns bolder. */
-.co-tilt[data-co-hover] .co-odo {
-  translate: 0 -4px;
-  scale: 1.06;
-  font-weight: 420;
 }
 
 /* ---- Who it's for --------------------------------------------------------- */
@@ -649,24 +661,6 @@ section.co-hero {
 
 /* ---- Phone ---------------------------------------------------------------- */
 @media (max-width: 600px) {
-  /* The three numbers: one card per row (three side by side would be too
-     narrow for the labels, and two by two would leave one card alone).
-     Inside each card the digit sits to the left of its label, so the three
-     cards stay short. */
-  .co-home-facts ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .co-home-fact {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--co-pad-card);
-    align-items: center;
-    border-radius: 18px;
-  }
-  .co-home-facts p {
-    margin-top: 0;
-  }
   /* One card per row on phones. */
   .co-home-who-list {
     grid-template-columns: minmax(0, 1fr);
@@ -736,7 +730,28 @@ section.co-hero {
     animation-direction: reverse;
   }
 
-  /* The digits wait on their first number, then roll to the value. */
+  /* The three numbers in the hero (HomeFacts.tsx) count up in one of two
+     ways, depending on where the list is when the page loads.
+
+     1. On screen at load (most desktops): the scroll watcher leaves the
+        list alone (data-co-reveal stays ""), so it plays here on its own,
+        pure CSS like the lede and buttons above it (.co-enter). The rows
+        rise in one after another just after the buttons (520ms), and each
+        digit holds its first number, then rolls to the value.
+        `backwards` keeps the start pose during the delay. --i is the row's
+        position (0, 1, 2): from motion-kit.css for the rows, and from the
+        inline style in HomeFacts.tsx for the digit columns. */
+  .co-home-facts[data-co-reveal=""] > li {
+    animation: co-rv-rise 0.8s var(--co-ease) calc(620ms + var(--i, 0) * 90ms) backwards;
+  }
+  .co-home-facts[data-co-reveal=""] .co-odo-col {
+    animation: co-home-odo calc(0.5s + var(--co-odo-steps, 0) * 60ms) var(--co-ease)
+      calc(820ms + var(--i, 0) * 110ms) backwards;
+  }
+  /* 2. Still below the screen at load (short windows, phones): the watcher
+        hides the rows ("wait") and plays their rise when they scroll in
+        ("in"). Meanwhile the digits wait on their first number, then roll
+        to the value. */
   [data-co-reveal="wait"] .co-odo-col {
     transform: none;
   }
@@ -788,6 +803,13 @@ section.co-hero {
     scale: 0.96;
   }
 }
+/* A rolling digit starts on its first number (no shift) and ends on the
+   value set in .co-odo-col. */
+@keyframes co-home-odo {
+  from {
+    transform: none;
+  }
+}
 @keyframes co-home-spin {
   to {
     rotate: 360deg;
@@ -825,7 +847,6 @@ section.co-hero {
   .co-home-stage .co-stage-gl {
     cursor: default;
   }
-  .co-odo,
   .co-home-who-ic,
   .co-step-glow,
   .co-steps .co-num,
@@ -835,7 +856,6 @@ section.co-hero {
   .co-demo .co-brow .co-n {
     transition-duration: 0.01s;
   }
-  .co-tilt[data-co-hover] .co-odo,
   .co-tilt[data-co-hover] .co-home-who-ic,
   .co-step:hover .co-num,
   .co-steps-arrow:hover:not(:disabled),
