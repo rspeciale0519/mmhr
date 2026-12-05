@@ -5,7 +5,7 @@ import { PageHero } from "../../_site/PageParts";
 export const metadata = getMarketingPageMetadata(
   "/terms",
   "Terms of service — MatchMaker HR",
-  "The terms covering use of the MatchMaker HR platform, the vendor data within it, and the advisory services we provide.",
+  "The terms covering use of the MatchMaker HR platform, the provider data within it, and the advisory services we provide.",
 );
 
 export default function TermsPage() {
@@ -27,18 +27,18 @@ export default function TermsPage() {
 
             <h2>What the service is</h2>
             <p>
-              MatchMaker HR is a buyer-side brokerage for HR information systems.
-              We provide a marketplace of vendor data, tools for running an
-              evaluation, and access to advisors. Use of all of it is free to
-              buyers.
+              MatchMaker HR helps buyers choose an HR information system. You
+              answer one needs list, MMHR scores every matching option on fit
+              with provider names masked, you pick up to five and review your
+              requirements with an MMHR advisor, and MMHR sends one approved RFP
+              to each provider you picked. Use of all of it is free to buyers.
             </p>
 
             <h2>How we are paid</h2>
             <p>
-              The provider you select pays us under a commission or referral
-              arrangement. Customers do not pay MMHR a fee or subscription. We
-              also resell one system, CBIZ Centrally HR, which is labelled wherever
-              it appears.
+              The provider you sign with pays MMHR a referral fee. Customers do
+              not pay MMHR a fee or subscription. We also resell one system, CBIZ
+              Centrally HR, which is labeled wherever it appears.
             </p>
 
             <h2>Your account</h2>
@@ -52,29 +52,29 @@ export default function TermsPage() {
                 teammates you invite.
               </li>
               <li>
-                Accounts are for evaluating systems for your own organisation.
+                Accounts are for evaluating systems for your own organization.
               </li>
             </ul>
 
-            <h2>Vendor data</h2>
+            <h2>Provider data</h2>
             <p>
               Pricing and capability data is provided for your internal evaluation.
-              You may share it within your organisation and with advisors acting
+              You may share it within your organization and with advisors acting
               for you. You may not republish it, resell it, or use it to build a
               competing dataset.
             </p>
             <p>
-              We verify pricing on a schedule and show the date of last
-              verification. We do not warrant that any figure matches what a
-              vendor will quote you on a given day — a benchmark is evidence for a
-              negotiation, not a binding price.
+              MMHR staff record product facts from official sources, and replies
+              to your RFP come from the providers themselves. We do not warrant
+              that any figure matches what a provider will quote you. The
+              provider&apos;s own proposal is what counts.
             </p>
 
             <h2>Advice</h2>
             <p>
               Our advisors give commercial guidance on software selection. They do
               not provide legal, tax, accounting or employment-law advice, and
-              nothing in a proposal review constitutes legal review of a contract.
+              nothing in the advisor review constitutes legal review of a contract.
               Have your counsel review anything you sign.
             </p>
             <p>

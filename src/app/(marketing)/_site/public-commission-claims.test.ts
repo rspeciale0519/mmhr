@@ -6,13 +6,11 @@ const PUBLIC_SOURCES = [
   "src/app/(marketing)/_site/data.ts",
   "src/app/(marketing)/_site/PageParts.tsx",
   "src/app/(marketing)/_site/Footer.tsx",
-  "src/app/(marketing)/(site)/broker-model/page.tsx",
-  "src/app/(marketing)/(site)/transparency/page.tsx",
+  // The old /broker-model, /transparency, /partners/* and
+  // /resources/partner-finder pages were deleted; their addresses now
+  // redirect (src/lib/legacy-marketing-redirects.ts).
   "src/app/(marketing)/(site)/terms/page.tsx",
   "src/app/(marketing)/(site)/contact/page.tsx",
-  "src/app/(marketing)/(site)/partners/brokers-consultants/page.tsx",
-  "src/app/(marketing)/(site)/partners/software-vendors/page.tsx",
-  "src/app/(marketing)/(site)/resources/partner-finder/page.tsx",
   "src/designs/_content.ts",
   "src/designs/pulse/Body.tsx",
   "src/designs/cobalt/landing/Body.tsx",

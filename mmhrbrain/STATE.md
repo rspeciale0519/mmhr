@@ -1,6 +1,6 @@
 # MMHR — Current State
 
-Updated: 2026-12-04. Public site (PR #49, `claude/project-thread-9rznrd`): four owner-approved spacing gaps fixed (home hero numbers, advisor review columns, "does not do" list, Resources note); dompurify override bumped for the audit. Type check, lint, 5,806 unit tests, and build passed. See journal/2026-12-04.md.
+Updated: 2026-12-05. Public site (PR #49, `claude/project-thread-9rznrd`): old addresses redirect (308, in the proxy) and their 12 pages are deleted; Contact, Privacy and Terms wording updated; repeated list removed from "Answering the RFP"; stuck menu bar made solid. Type check, lint, 5,853 unit tests, and build passed. See journal/2026-12-05.md.
 
 ## Public site (2026-11-25, owner decisions)
 - Menu pages: `/how-it-works`, `/why-its-free`, `/for-providers`, `/resources`. `/blog` and everything under `/resources/` stay blocked in `src/lib/launch-surface.ts` until built and approved. This replaces the "hide most public pages" part of the trim direction for these four pages only.

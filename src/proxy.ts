@@ -8,6 +8,7 @@ import {
   PUBLIC_RELEASE_ROBOTS_TAG,
 } from "@/lib/public-release";
 import { isPathInLaunch } from "@/lib/launch-surface";
+import { legacyMarketingRedirect } from "@/lib/legacy-marketing-redirects";
 import { APPLICATION_SECURITY_HEADERS } from "@/lib/security-headers";
 import { hardenSessionCookieOptions } from "@/lib/session-cookie";
 import { shouldRejectServerActionRequest } from "@/server/auth/server-action-request";
@@ -61,6 +62,16 @@ async function handleRequest(request: NextRequest): Promise<Response> {
         "cache-control": "private, no-store",
       },
     });
+  }
+
+  // Old marketing addresses from the previous site design (for example
+  // `/about` or `/faq`) send visitors to the closest current page with a
+  // permanent 308 redirect. Only page loads (GET and HEAD) are redirected;
+  // any other method falls through to the launch check below and gets 404.
+  // The query string is not carried over.
+  const legacyDestination = legacyMarketingRedirect(request.nextUrl.pathname);
+  if (legacyDestination && (request.method === "GET" || request.method === "HEAD")) {
+    return NextResponse.redirect(new URL(legacyDestination, request.url), 308);
   }
 
   // Owner decision D2: hidden launch areas look absent, and no session work runs.

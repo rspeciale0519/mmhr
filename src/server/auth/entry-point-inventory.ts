@@ -35,49 +35,19 @@ export type EntryPointInventoryRecord = {
 
 const publicContentPages = [
   ["/", "src/app/(marketing)/(site)/page.tsx"],
-  ["/about", "src/app/(marketing)/(site)/about/page.tsx"],
   ["/blog", "src/app/(marketing)/(site)/blog/page.tsx"],
   ["/blog/[slug]", "src/app/(marketing)/(site)/blog/[slug]/page.tsx"],
-  ["/broker-model", "src/app/(marketing)/(site)/broker-model/page.tsx"],
   ["/case-studies", "src/app/(marketing)/(site)/case-studies/page.tsx"],
   [
     "/case-studies/[slug]",
     "src/app/(marketing)/(site)/case-studies/[slug]/page.tsx",
   ],
   ["/contact", "src/app/(marketing)/(site)/contact/page.tsx"],
-  ["/faq", "src/app/(marketing)/(site)/faq/page.tsx"],
   ["/for-providers", "src/app/(marketing)/(site)/for-providers/page.tsx"],
   ["/how-it-works", "src/app/(marketing)/(site)/how-it-works/page.tsx"],
-  [
-    "/partners/brokers-consultants",
-    "src/app/(marketing)/(site)/partners/brokers-consultants/page.tsx",
-  ],
-  [
-    "/partners/pe-vc",
-    "src/app/(marketing)/(site)/partners/pe-vc/page.tsx",
-  ],
-  [
-    "/partners/software-vendors",
-    "src/app/(marketing)/(site)/partners/software-vendors/page.tsx",
-  ],
-  ["/platform", "src/app/(marketing)/(site)/platform/page.tsx"],
   ["/privacy", "src/app/(marketing)/(site)/privacy/page.tsx"],
   ["/resources", "src/app/(marketing)/(site)/resources/page.tsx"],
-  [
-    "/resources/hris-landscape-report",
-    "src/app/(marketing)/(site)/resources/hris-landscape-report/page.tsx",
-  ],
-  [
-    "/resources/partner-finder",
-    "src/app/(marketing)/(site)/resources/partner-finder/page.tsx",
-  ],
-  [
-    "/resources/requirements-builder",
-    "src/app/(marketing)/(site)/resources/requirements-builder/page.tsx",
-  ],
-  ["/services", "src/app/(marketing)/(site)/services/page.tsx"],
   ["/terms", "src/app/(marketing)/(site)/terms/page.tsx"],
-  ["/transparency", "src/app/(marketing)/(site)/transparency/page.tsx"],
   ["/why-its-free", "src/app/(marketing)/(site)/why-its-free/page.tsx"],
 ] as const;
 

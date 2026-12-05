@@ -15,6 +15,12 @@ export type LaunchArea = "core" | "candidate-b" | "finance" | "documents" | "una
  * trim task 6). Each prefix blocks the page itself and every page below it.
  * The public pages that stay are listed in the Pages table of docs/LAUNCH.md.
  * `/blog` stays blocked until the blog is built in a later change.
+ *
+ * The old pages at `/about`, `/broker-model`, `/faq`, `/partners`, `/platform`,
+ * `/services` and `/transparency` were deleted. The proxy sends those exact
+ * addresses to a current page (src/lib/legacy-marketing-redirects.ts) before
+ * this list is checked, so here the prefixes only keep any path below them
+ * (such as `/about/team`) hidden.
  */
 const unapprovedMarketingPrefixes = [
   "/about",
@@ -30,10 +36,11 @@ const unapprovedMarketingPrefixes = [
 
 /**
  * Public pages that are allowed themselves while every page below them stays
- * blocked (owner decision, 2026-11-25). `/resources` is the new Cobalt page;
- * the older Pulse pages under it, such as `/resources/partner-finder`, carry
- * claims the owner has not approved. A new subpage needs its own approval and
- * an explicit change here, so the default for anything below stays "blocked".
+ * blocked (owner decision, 2026-11-25). `/resources` is the new Cobalt page.
+ * The older pages that used to sit under it, such as `/resources/partner-finder`,
+ * were deleted and their addresses redirect to `/resources` (see
+ * src/lib/legacy-marketing-redirects.ts). A new subpage needs its own approval
+ * and an explicit change here, so the default for anything below stays "blocked".
  */
 const unapprovedMarketingSubpageParents = ["/resources"] as const;
 

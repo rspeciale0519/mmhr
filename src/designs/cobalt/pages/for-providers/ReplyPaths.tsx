@@ -10,27 +10,24 @@ import { useInView } from "../../motion/scroll";
 export type ReplyPath = "form" | "email";
 
 /**
- * What each path looks like, step by step. Every step restates a fact from
- * the "Answering the RFP" list on the same page (Body.tsx); nothing here is
- * new information. `at` is when the step lights up in the preview, in
- * seconds (matched by the CSS timings in for-providers.css).
+ * The two paths, each with its button label and a short description of its
+ * drawn preview.
+ *
+ * The preview is a picture (aria-hidden), so screen readers read
+ * `description` instead. It is never shown on screen: the "Answering the
+ * RFP" list beside the switch (Body.tsx) already says the same things in
+ * words, so the page writes them out only once. Every description reuses
+ * wording from that list; nothing here is new information.
  */
-export const replyPaths: Record<ReplyPath, { label: string; steps: readonly { text: string; at: number }[] }> = {
+export const replyPaths: Record<ReplyPath, { label: string; description: string }> = {
   form: {
     label: "Web form link",
-    steps: [
-      { text: "Open the private link. No account or password.", at: 0.2 },
-      { text: "Answers save automatically as you go.", at: 0.9 },
-      { text: "Upload the documents the buyer asks for.", at: 2.7 },
-      { text: "Submit, and the form locks.", at: 3.5 },
-    ],
+    description:
+      "Illustration of the web form link: open the private link, answers save automatically as you go, upload the documents the buyer asks for, and submitting locks the form.",
   },
   email: {
     label: "Email reply",
-    steps: [
-      { text: "Reply to MMHR by email instead.", at: 0.2 },
-      { text: "MMHR staff record your reply.", at: 2.7 },
-    ],
+    description: "Illustration of an email reply: reply to MMHR by email instead, and staff record your reply.",
   },
 };
 
@@ -153,11 +150,14 @@ function EmailPreview() {
  * - The switch is two real buttons with `aria-pressed`, in a labelled group.
  * - Choosing a path plays its preview once: the private link opens, answers
  *   fill in and save, a document is attached, the form locks; or the email
- *   is written, sent, and recorded. The steps beside it light up in time.
+ *   is written, sent, and recorded.
  * - The preview plays when it scrolls into view (and again on each switch).
  *   Before that, without JavaScript, and with reduced motion, it shows its
- *   finished state, still. The preview is decorative (aria-hidden); the
- *   steps list says the same thing in words.
+ *   finished state, still.
+ * - The preview is a picture, hidden from screen readers (aria-hidden). A
+ *   visually hidden line under it describes the chosen path in words
+ *   (`description` above). It is a polite live region, so after a switch a
+ *   screen reader also reads the new description.
  */
 export function ReplyPaths() {
   const [path, setPath] = useState<ReplyPath>("form");
@@ -197,13 +197,9 @@ export function ReplyPaths() {
         </div>
       </Tilt>
 
-      <ol className="co-fp-reply-steps" data-anim={anim} key={`steps-${path}-${run}`}>
-        {current.steps.map((step) => (
-          <li key={step.text} style={at(step.at)}>
-            {step.text}
-          </li>
-        ))}
-      </ol>
+      <p aria-live="polite" className="sr-only">
+        {current.description}
+      </p>
     </div>
   );
 }

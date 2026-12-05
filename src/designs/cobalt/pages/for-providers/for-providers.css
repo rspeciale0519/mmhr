@@ -529,20 +529,21 @@
 .co-fp-facts li {
   border-top: 1px solid var(--co-line);
 }
-/* Two columns (901px and wider): the facts list is exactly as tall as the
-   reply picture beside it, so the two columns end level.
-   - The grid row stretches both columns to the taller one (the picture).
-   - The list shares that height out to its five rows equally (each row
-     grows from zero, flex: 1 1 0), so the rule lines between the facts are
-     evenly spaced. A row whose text needs more room than an equal share
-     keeps its own height, and the others share what is left. (A grid with
-     1fr rows would instead make the list five times its TALLEST row, which
-     on narrow two-column screens is taller than the picture.)
-   - Each fact is centred in its row, and a closing rule under the last
-     fact marks the list's bottom edge, level with the picture's bottom.
-   - The steps under the picture keep room for the longer path (four lines,
-     the web form), so switching to the shorter email path never changes
-     the picture's height and the facts never jump. */
+/* Two columns (901px and wider): the facts list and the reply picture end
+   level, without stretching the facts apart.
+   - The grid row is as tall as the taller column, and both columns
+     stretch to it (align-items: stretch).
+   - The reply column fills that height (.co-fp-reply, height: 100%) and
+     its drawn window takes whatever is left under the switch (flex: 1).
+     So when the facts are taller (1024px wide: the text wraps more), the
+     picture grows to meet them. The window keeps its own minimum height
+     (.co-fp-win-in), so it never shrinks below its drawing.
+   - When the picture is the taller one (1440px wide), the five facts share
+     the small difference: each row keeps its own height and gets an equal
+     slice of what is left (flex: 1 1 auto, not 1 1 0), so the rule lines
+     between the facts only move apart by a few pixels. Each fact is centred
+     in its row, and a closing rule under the last fact marks the list's
+     bottom edge, level with the picture's bottom. */
 @media (min-width: 901px) {
   .co-fp-answer {
     align-items: stretch;
@@ -552,19 +553,23 @@
     flex-direction: column;
   }
   .co-fp-facts li {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     display: grid;
     align-content: center;
   }
   .co-fp-facts li:last-child {
     border-bottom: 1px solid var(--co-line);
   }
-  /* Four rows of one line each (1lh is one line of this list's text),
-     with the 8px gaps between them. The rows stay packed at the top (the
-     shorter email list must not spread out to fill the reserved room). */
-  .co-fp-reply-steps {
-    min-height: calc(4lh + 3 * 8px);
-    align-content: start;
+  /* The reply column: the switch on top, the window below filling the rest.
+     (Its parent, the entrance wrapper in Body.tsx, is the grid item, so it
+     has the row's full height for 100% to use.) */
+  .co-fp-reply {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .co-fp-win-tilt {
+    flex: 1 1 auto;
   }
 }
 /* Each fact is one row; on hover the row slides right, its marker turns
@@ -861,32 +866,6 @@
   opacity: 0;
 }
 
-/* The steps under the window, each with a dot. */
-.co-fp-reply-steps {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.co-fp-reply-steps li {
-  position: relative;
-  padding-left: 24px;
-  font-size: var(--co-fs-body-sm);
-  color: var(--co-ink2);
-}
-.co-fp-reply-steps li::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 7px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--co-cobalt);
-  box-shadow: 0 0 0 3px rgba(35, 64, 232, 0.14);
-}
-
 /* ---- Movement ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -953,12 +932,6 @@
   [data-anim] .co-fp-recorded {
     animation: co-fp-pop 0.55s var(--co-spring) var(--at) backwards;
   }
-  .co-fp-reply-steps[data-anim] li {
-    animation: co-fp-step 0.5s var(--co-ease) var(--at) backwards;
-  }
-  .co-fp-reply-steps[data-anim] li::before {
-    animation: co-fp-dot 0.6s var(--co-spring) var(--at) backwards;
-  }
 }
 @keyframes co-fp-word {
   from { opacity: 0; translate: 0 6px; }
@@ -991,13 +964,6 @@
   0% { opacity: 1; translate: 0 0; rotate: 0deg; }
   20% { opacity: 1; translate: 10px -4px; rotate: -4deg; }
   100% { opacity: 0; translate: 220px -90px; rotate: -18deg; }
-}
-@keyframes co-fp-step {
-  from { opacity: 0.3; translate: -8px 0; }
-}
-@keyframes co-fp-dot {
-  from { scale: 0.3; background: rgba(13, 26, 74, 0.2); box-shadow: 0 0 0 0 rgba(35, 64, 232, 0.3); }
-  60% { box-shadow: 0 0 0 8px rgba(35, 64, 232, 0); }
 }
 
 /* ---- Less motion: no fades, no glides ----------------------------------- */

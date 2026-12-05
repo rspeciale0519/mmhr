@@ -8,8 +8,9 @@
  */
 
 /**
- * Named vendors are not approved for the homepage. Only the blocked /platform
- * page still reads this list; trim task 6 removes that page.
+ * Named vendors are not approved for the homepage. No live page shows this
+ * list; the tests use it to check that no page names these vendors (the old
+ * /platform page that displayed it was deleted).
  */
 export const VENDORS = [
   "Rippling",

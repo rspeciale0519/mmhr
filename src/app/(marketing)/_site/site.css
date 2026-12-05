@@ -80,7 +80,6 @@
 }
 
 /* ---------- generic grids ---------- */
-.pu-g2,
 .pu-g3 {
   display: grid;
   gap: 1px;
@@ -88,11 +87,6 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-}
-.pu-g2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-.pu-g3 {
   grid-template-columns: repeat(3, 1fr);
 }
 /* solid modules, hairlines drawn by the 1px grid gap — Pulse's own device */
@@ -116,10 +110,6 @@
   line-height: 1.62;
   color: var(--muted);
   margin: 0;
-}
-.pu-cell-note {
-  margin-top: 12px !important;
-  font-size: 13px !important;
 }
 .pu-cell-k {
   font-family: var(--font-mono);
@@ -213,148 +203,6 @@
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-/* ---------- checkmark list ---------- */
-.pu-checks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-.pu-checks li {
-  display: flex;
-  gap: 11px;
-  align-items: flex-start;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.pu-checks i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px 1px var(--mark-glow);
-  flex-shrink: 0;
-  margin-top: 7px;
-}
-
-/* ---------- numbered sequence (only where order is real) ---------- */
-.pu-steps {
-  display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-}
-.pu-step {
-  background: var(--module);
-  padding: 26px 28px;
-  display: grid;
-  grid-template-columns: 54px 1fr;
-  gap: 20px;
-  align-items: start;
-}
-.pu-step-n {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.06em;
-  padding-top: 2px;
-}
-.pu-step h3 {
-  font-size: 16.5px;
-  font-weight: 650;
-  color: var(--ink);
-  margin: 0 0 7px;
-  letter-spacing: -0.015em;
-}
-.pu-step p {
-  font-size: 14.5px;
-  line-height: 1.62;
-  color: var(--muted);
-  margin: 0;
-}
-
-/* ---------- FAQ ---------- */
-.pu-faq {
-  border-top: 1px solid var(--line);
-  max-width: 800px;
-}
-.pu-faq details {
-  border-bottom: 1px solid var(--line);
-}
-.pu-faq summary {
-  padding: 20px 40px 20px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-  cursor: pointer;
-  list-style: none;
-  position: relative;
-}
-.pu-faq summary::-webkit-details-marker {
-  display: none;
-}
-.pu-faq summary::after {
-  content: "+";
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--font-mono);
-  color: var(--accent);
-  font-size: 17px;
-}
-.pu-faq details[open] summary::after {
-  content: "−";
-}
-.pu-faq-a {
-  font-size: 15px;
-  line-height: 1.66;
-  color: var(--muted);
-  margin: 0;
-  padding: 0 40px 22px 0;
-  max-width: 66ch;
-}
-
-/* ---------- data table ---------- */
-.pu-tablewrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--module);
-}
-.pu-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 560px;
-}
-.pu-table th,
-.pu-table td {
-  text-align: left;
-  padding: 15px 20px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
-  color: var(--muted);
-}
-.pu-table th {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.pu-table tr:last-child td {
-  border-bottom: none;
-}
-.pu-table td:first-child {
-  color: var(--ink);
-  font-weight: 600;
 }
 
 /* ---------- post list ---------- */
@@ -511,7 +359,6 @@ a.pu-lg {
 }
 
 @media (max-width: 640px) {
-  .pu-g2,
   .pu-g3,
   .pu-cards-2,
   .pu-cards-3 {
@@ -523,10 +370,6 @@ a.pu-lg {
   .pu-phero-in {
     padding-bottom: 40px;
   }
-  .pu-step {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
   .pu-cta {
     padding: 28px 22px;
   }
@@ -536,10 +379,8 @@ a.pu-lg {
   .pu-cell {
     padding: 24px 22px;
   }
-  .pu-g2 > *,
   .pu-g3 > *,
-  .pu-cards > *,
-  .pu-steps > * {
+  .pu-cards > * {
     min-width: 0;
   }
 }

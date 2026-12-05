@@ -48,20 +48,63 @@ html.co:has(.co-nav) {
 .co-nav > * {
   pointer-events: auto;
 }
+/* --co-nav-bar-top: where the frosted bar starts inside the header box.
+   Once the menu is stuck (top: -12px above), the bar's top edge sits 6px
+   below the top of the window (4px on phones, see the `max-width: 600px`
+   block at the end of this part). The bar and the strip above it (both
+   below) use it, so they always meet. */
+.co-nav {
+  --co-nav-bar-top: 18px;
+}
 /* The frosted bar behind the menu. It fades in once the page scrolls:
    with scroll-driven CSS where the browser has it (see "Movement" below),
    otherwise from chrome/Nav.tsx's data-co-scrolled. Without JavaScript in a
-   browser without scroll-driven CSS it simply shows at all times. */
+   browser without scroll-driven CSS it simply shows at all times.
+   It is almost opaque white (95% at the top left, 88% at the bottom right)
+   over a strong blur, so big dark headlines and the dark blue bands that
+   pass underneath turn into a soft tint and cannot be read through it. The
+   logo and buttons always sit on a light, calm surface. */
 .co-nav::before {
   content: "";
   position: absolute;
-  inset: 18px -14px 8px;
+  inset: var(--co-nav-bar-top) -14px 8px;
   z-index: -1;
   border-radius: 20px;
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.66));
-  backdrop-filter: blur(20px) saturate(1.4);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(28px) saturate(1.5);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.95) inset, 0 0 0 1px rgba(13, 26, 74, 0.06),
     0 18px 40px -24px rgba(23, 45, 160, 0.45);
+  pointer-events: none;
+}
+/* Browsers that cannot blur what is behind an element (no backdrop-filter)
+   get a plain, almost solid white bar instead, so text behind it never
+   shows through sharply. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .co-nav::before {
+    background: rgba(255, 255, 255, 0.97);
+  }
+}
+/* The strip above the bar. Without it, the few pixels between the top of
+   the window and the bar's top edge show the page passing underneath (a
+   sliver of a button or headline peeking out above the menu).
+   It is the page's own light background color (--co-sky), solid down to
+   the bar's top edge and fading out over the next 20px, so on the light
+   page it is invisible, and over a dark band it reads as a soft edge.
+   - It reaches the full width of the window, not only the menu's width:
+     `border-image` with an outset of 100vmax to the left and right paints
+     the gradient far past both sides. Unlike a wider box, painting outside
+     the box this way never makes the page scroll sideways.
+   - It sits behind the bar (z-index -2) and fades in and out together with
+     it (same rules as .co-nav::before, below and in "Movement"). */
+.co-nav::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--co-nav-bar-top) + 20px);
+  z-index: -2;
+  border-image: linear-gradient(var(--co-sky) var(--co-nav-bar-top), rgba(237, 242, 255, 0)) fill 0 / 0 / 0 100vmax;
   pointer-events: none;
 }
 
@@ -150,12 +193,14 @@ html.co:has(.co-nav) {
 /* Without scroll-driven CSS, JavaScript fades the frosted bar in: hidden
    at the very top, shown once the page has moved (data-co-scrolled). */
 @supports not (animation-timeline: scroll()) {
-  .co-nav[data-co-js]::before {
+  .co-nav[data-co-js]::before,
+  .co-nav[data-co-js]::after {
     opacity: 0;
     scale: 1.015;
     transition: opacity 0.3s ease-out, scale 0.4s var(--co-ease);
   }
-  .co-nav[data-co-js][data-co-scrolled]::before {
+  .co-nav[data-co-js][data-co-scrolled]::before,
+  .co-nav[data-co-js][data-co-scrolled]::after {
     opacity: 1;
     scale: 1;
   }
@@ -313,8 +358,11 @@ html.co:has(.co-nav) {
     top: -8px;
     padding-top: 8px;
   }
+  .co-nav {
+    --co-nav-bar-top: 12px;
+  }
   .co-nav::before {
-    inset: 12px -10px 4px;
+    inset: var(--co-nav-bar-top) -10px 4px;
     border-radius: 16px;
   }
   /* Keep "Start free" and "Menu" side by side on a 390px phone. */
@@ -586,11 +634,13 @@ html.co:has(.co-nav) {
 /* ---- Movement ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The frosted menu bar fades in over the first 96px of scrolling, so the
-     menu turns compact as soon as the page moves. Pure CSS: the browser
+  /* The frosted menu bar (and the strip above it) fades in over the first
+     96px of scrolling, so the menu turns compact as soon as the page
+     moves. Pure CSS: the browser
      ties the animation to the scroll position, with no script running. */
   @supports (animation-timeline: scroll()) {
-    .co-nav::before {
+    .co-nav::before,
+    .co-nav::after {
       animation: co-nav-bar linear both;
       animation-timeline: scroll(root block);
       animation-range: 0 96px;
@@ -652,6 +702,13 @@ html.co:has(.co-nav) {
   }
   .co-brand i {
     transition: none;
+  }
+  /* Without scroll-driven CSS, the frosted bar and the strip above it
+     appear at once when the page scrolls, with no fade or shrink. */
+  .co-nav[data-co-js]::before,
+  .co-nav[data-co-js]::after {
+    transition: none;
+    scale: none;
   }
   .co-brand:hover i,
   .co-brand:active i {

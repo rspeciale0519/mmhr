@@ -28,24 +28,23 @@ export default function PrivacyPage() {
             <h2>What we collect</h2>
             <ul>
               <li>
-                <strong>Registration details</strong> — full name, company name,
+                <strong>Registration details:</strong> full name, company name,
                 company email address and direct company phone number. All four are
-                required to access vendor data.
+                required to access provider data.
               </li>
               <li>
-                <strong>Evaluation data</strong> — the requirements you tag, the
-                scores you and your team record, and the proposals you send us for
-                benchmarking.
+                <strong>Evaluation data:</strong> your needs list answers, your
+                picks, and anything you send us with your request.
               </li>
               <li>
-                <strong>Usage data</strong> — pages viewed and features used,
+                <strong>Usage data:</strong> pages viewed and features used,
                 collected only after you accept analytics cookies.
               </li>
             </ul>
 
             <h2>Why we require a work email and phone number</h2>
             <p>
-              Vendor pricing is commercially sensitive and is shared with us on the
+              Provider pricing is commercially sensitive and is shared with us on the
               basis that it reaches genuine buyers rather than competitors.
               Verifying that you are who you say you are is the condition on which
               we hold that data.
@@ -53,13 +52,13 @@ export default function PrivacyPage() {
 
             <h2>Who we share it with</h2>
             <p>
-              We share your details with a vendor <strong>only</strong> when you
+              We share your details with a provider <strong>only</strong> when you
               ask us to introduce you, or when you request a quote that requires
               it. We tell you before it happens.
             </p>
             <p>
               We do not sell your contact details, and we do not pass them to
-              vendors as leads.
+              providers as leads.
             </p>
             <p>
               We use processors for hosting, product analytics, error monitoring
