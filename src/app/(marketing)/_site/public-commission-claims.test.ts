@@ -6,16 +6,26 @@ const PUBLIC_SOURCES = [
   "src/app/(marketing)/_site/data.ts",
   "src/app/(marketing)/_site/PageParts.tsx",
   "src/app/(marketing)/_site/Footer.tsx",
-  "src/app/(marketing)/(site)/broker-model/page.tsx",
-  "src/app/(marketing)/(site)/transparency/page.tsx",
+  // The old /broker-model, /transparency, /partners/* and
+  // /resources/partner-finder pages were deleted; their addresses now
+  // redirect (src/lib/legacy-marketing-redirects.ts).
   "src/app/(marketing)/(site)/terms/page.tsx",
   "src/app/(marketing)/(site)/contact/page.tsx",
-  "src/app/(marketing)/(site)/partners/brokers-consultants/page.tsx",
-  "src/app/(marketing)/(site)/partners/software-vendors/page.tsx",
-  "src/app/(marketing)/(site)/resources/partner-finder/page.tsx",
   "src/designs/_content.ts",
   "src/designs/pulse/Body.tsx",
   "src/designs/cobalt/landing/Body.tsx",
+  "src/designs/cobalt/chrome/Footer.tsx",
+  "src/designs/cobalt/chrome/NewsletterSignup.tsx",
+  "src/designs/cobalt/pages/how-it-works/Body.tsx",
+  "src/designs/cobalt/pages/why-its-free/Body.tsx",
+  "src/designs/cobalt/pages/for-providers/Body.tsx",
+  "src/designs/cobalt/pages/resources/Body.tsx",
+  // Copy that lives beside a Body file instead of inside it.
+  "src/designs/cobalt/landing/home-content.ts",
+  "src/designs/cobalt/pages/how-it-works/journey.ts",
+  "src/designs/cobalt/pages/why-its-free/money-flow.ts",
+  "src/designs/cobalt/pages/for-providers/rfp-flow.ts",
+  "src/designs/cobalt/pages/resources/content.ts",
 ].map((relativePath) => ({
   relativePath,
   source: readFileSync(join(process.cwd(), relativePath), "utf8"),

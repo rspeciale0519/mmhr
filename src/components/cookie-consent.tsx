@@ -55,21 +55,23 @@ export function CookieConsent() {
 
   if (decided || privatePage) return null;
 
+  // Text at the 16px body size, and both buttons 44px tall (h-11) with
+  // roomier sides (px-4), the smallest comfortable tap target on a phone.
   return (
     <div
       role="region"
       aria-label="Cookie consent"
-      className="co-gl fixed inset-x-3 bottom-3 z-50 flex flex-wrap items-center justify-between gap-4 p-4 text-sm"
+      className="co-gl fixed inset-x-3 bottom-3 z-50 flex flex-wrap items-center justify-between gap-4 p-4 text-base"
     >
       <p className="max-w-2xl">
         We use analytics cookies to understand how the site is used. Nothing is
         tracked until you accept.
       </p>
       <div className="flex gap-2">
-        <Button variant="outline" onClick={() => decide(false)}>
+        <Button className="h-11 px-4" variant="outline" onClick={() => decide(false)}>
           Decline
         </Button>
-        <Button onClick={() => decide(true)}>Accept</Button>
+        <Button className="h-11 px-4" onClick={() => decide(true)}>Accept</Button>
       </div>
     </div>
   );

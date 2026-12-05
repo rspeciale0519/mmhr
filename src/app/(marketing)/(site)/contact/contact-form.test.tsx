@@ -87,3 +87,36 @@ test("maps a network failure to a safe unavailable message", async () => {
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/try again later/i));
   expect(screen.getByRole("status")).not.toHaveTextContent(/private network detail/);
 });
+
+/**
+ * The consent line is one sentence beside the box. The label used to be a
+ * flex row, which split the text, the link and the full stop into separate
+ * columns. Now the sentence is a single <span> (laid out by .co-consent in
+ * src/designs/cobalt/styles.css), so it wraps as ordinary text.
+ */
+test("keeps the consent sentence in one block beside the box, with the link inline", () => {
+  render(<ContactForm />);
+  const box = screen.getByLabelText(/I agree that MatchMaker HR/);
+  const label = box.closest("label");
+
+  expect(box).toHaveAttribute("id", "c-consent");
+  expect(label).toHaveAttribute("for", "c-consent");
+  expect(label).toHaveClass("co-consent");
+  // No inline flex layout left on the label.
+  expect(label?.getAttribute("style")).toBeNull();
+
+  // Exactly two children: the box, then the sentence.
+  const [first, sentence, ...rest] = Array.from(label?.children ?? []);
+  expect(first).toBe(box);
+  expect(rest).toHaveLength(0);
+  expect(sentence?.tagName).toBe("SPAN");
+  expect(sentence).toHaveTextContent(
+    /^I agree that MatchMaker HR may use these details to reply to my request\. See our privacy notice\.$/,
+  );
+
+  // The link sits inside the sentence, and the full stop follows it directly.
+  const link = screen.getByRole("link", { name: "privacy notice" });
+  expect(link).toHaveAttribute("href", "/privacy");
+  expect(link.parentElement).toBe(sentence);
+  expect(link.nextSibling?.textContent).toBe(".");
+});

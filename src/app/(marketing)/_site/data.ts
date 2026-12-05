@@ -1,6 +1,6 @@
 /**
  * Content for the marketing pages that need it in more than one place —
- * case studies (index + detail), blog posts, FAQs.
+ * case studies (index + detail) and blog posts.
  *
  * PLACEHOLDER. Company names, figures and outcomes below are illustrative so
  * the pages can be built and reviewed; they are not claims. FR-MKT-04 requires
@@ -141,38 +141,3 @@ export const POSTS: Post[] = [
 export function getPost(slug: string) {
   return POSTS.find((p) => p.slug === slug);
 }
-
-export const FAQS = [
-  {
-    q: "What does this cost me?",
-    a: "Customers do not pay MMHR a fee or subscription. Providers pay us under commission or referral arrangements.",
-  },
-  {
-    q: "If the vendor pays you, how can your advice be neutral?",
-    a: "Providers may pay us under different commission or referral arrangements. We disclose those arrangements, and our rankings use your requirements and verified data.",
-  },
-  {
-    q: "Do you sell your own HRIS?",
-    a: "We resell one system, CBIZ Centrally HR. It is labelled as ours wherever it appears, and it is scored against the same criteria and the same data as every other system. When it is not the right fit, our ranking says so.",
-  },
-  {
-    q: "Where does your pricing data come from?",
-    a: "An automated research pipeline re-checks vendor pricing on a schedule rather than when someone remembers to. Every profile carries the date its pricing was last verified, so you can see how current the number is before you rely on it.",
-  },
-  {
-    q: "Do I have to talk to anyone?",
-    a: "No. The marketplace, requirements builder and scorecards work on their own. An advisor is there when you want one — to review a proposal, benchmark a quote, or sit in on a demo.",
-  },
-  {
-    q: "Why do you require my work email and phone number?",
-    a: "Vendor pricing is commercially sensitive and provided to us on the basis that it reaches real buyers rather than competitors. Registration is what lets us honour that.",
-  },
-  {
-    q: "Can you help if we have already chosen a vendor?",
-    a: "Yes, and this is often where we save the most. Send us the proposal and we will tell you what comparable companies actually paid, which terms are unusual, and where there is room to move.",
-  },
-  {
-    q: "What size company do you work with?",
-    a: "Most of the companies we guide are between 100 and 5,000 employees. Below that the market is simpler and you may not need us; above it, evaluations tend to involve procurement teams who run their own process.",
-  },
-] as const;

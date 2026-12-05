@@ -57,23 +57,23 @@ describe("site social metadata", () => {
 
   test("keeps canonical and social URLs scoped to each marketing route", () => {
     const metadata = getMarketingPageMetadata(
-      "/resources/requirements-builder",
-      "Requirements Builder — MatchMaker HR",
-      "Build requirements before vendor demos.",
+      "/for-providers",
+      "For providers — MatchMaker HR",
+      "How providers receive structured requests.",
     );
 
     expect(metadata.alternates?.canonical).toBe(
-      "/resources/requirements-builder",
+      "/for-providers",
     );
     expect(metadata.openGraph).toMatchObject({
       type: "website",
-      url: "/resources/requirements-builder",
-      title: "Requirements Builder — MatchMaker HR",
+      url: "/for-providers",
+      title: "For providers — MatchMaker HR",
       siteName: "MatchMaker HR",
     });
     expect(metadata.twitter).toMatchObject({
       card: "summary",
-      title: "Requirements Builder — MatchMaker HR",
+      title: "For providers — MatchMaker HR",
     });
   });
 });

@@ -12,7 +12,15 @@ export type LaunchArea = "core" | "candidate-b" | "finance" | "documents" | "una
 
 /**
  * Public marketing pages whose claims the owner has not approved (docs/LAUNCH.md,
- * trim task 6). Only `/`, `/contact`, `/privacy`, and `/terms` stay public.
+ * trim task 6). Each prefix blocks the page itself and every page below it.
+ * The public pages that stay are listed in the Pages table of docs/LAUNCH.md.
+ * `/blog` stays blocked until the blog is built in a later change.
+ *
+ * The old pages at `/about`, `/broker-model`, `/faq`, `/partners`, `/platform`,
+ * `/services` and `/transparency` were deleted. The proxy sends those exact
+ * addresses to a current page (src/lib/legacy-marketing-redirects.ts) before
+ * this list is checked, so here the prefixes only keep any path below them
+ * (such as `/about/team`) hidden.
  */
 const unapprovedMarketingPrefixes = [
   "/about",
@@ -22,10 +30,19 @@ const unapprovedMarketingPrefixes = [
   "/faq",
   "/partners",
   "/platform",
-  "/resources",
   "/services",
   "/transparency",
 ] as const;
+
+/**
+ * Public pages that are allowed themselves while every page below them stays
+ * blocked (owner decision, 2026-11-25). `/resources` is the new Cobalt page.
+ * The older pages that used to sit under it, such as `/resources/partner-finder`,
+ * were deleted and their addresses redirect to `/resources` (see
+ * src/lib/legacy-marketing-redirects.ts). A new subpage needs its own approval
+ * and an explicit change here, so the default for anything below stays "blocked".
+ */
+const unapprovedMarketingSubpageParents = ["/resources"] as const;
 
 const areaPrefixes: ReadonlyArray<readonly [string, LaunchArea]> = [
   ["/admin/finance", "finance"],
@@ -72,6 +89,13 @@ export function isLaunchAreaEnabled(area: LaunchArea, candidate: LaunchCandidate
 export function launchAreaForPath(pathname: string): LaunchArea {
   for (const [prefix, area] of areaPrefixes) {
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return area;
+  }
+  for (const parent of unapprovedMarketingSubpageParents) {
+    // "/resources" and "/resources/" (the same page) stay allowed; any longer
+    // path below the parent is a subpage and stays blocked.
+    if (pathname.startsWith(`${parent}/`) && pathname.length > parent.length + 1) {
+      return "unapproved-marketing";
+    }
   }
   return "core";
 }

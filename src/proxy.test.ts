@@ -411,23 +411,14 @@ describe("launch surface proxy", () => {
   );
 
   test.each([
-    "/about",
     "/blog",
     "/blog/some-post",
-    "/broker-model",
     "/case-studies",
     "/case-studies/some-study",
-    "/faq",
-    "/partners/brokers-consultants",
-    "/partners/pe-vc",
-    "/partners/software-vendors",
-    "/platform",
-    "/resources",
-    "/resources/hris-landscape-report",
-    "/resources/partner-finder",
-    "/resources/requirements-builder",
-    "/services",
-    "/transparency",
+    // Only the exact old addresses redirect; paths below them stay hidden.
+    "/about/team",
+    "/partners/pe-vc/extra",
+    "/resources/partner-finder/extra",
   ])("renders not-found for the unapproved marketing page %s in both candidates", async (path) => {
     for (const candidate of ["A", "B"]) {
       vi.stubEnv("MMHR_LAUNCH_CANDIDATE", candidate);
@@ -439,7 +430,69 @@ describe("launch surface proxy", () => {
     expect(createServerClient).not.toHaveBeenCalled();
   });
 
-  test.each(["/", "/contact", "/privacy", "/terms", "/platformx", "/blogging"])(
+  // The old marketing pages from the previous design were deleted. Each old
+  // address now sends the visitor to the closest current page.
+  test.each([
+    ["/about", "/"],
+    ["/services", "/how-it-works"],
+    ["/platform", "/how-it-works"],
+    ["/broker-model", "/why-its-free"],
+    ["/transparency", "/why-its-free"],
+    ["/faq", "/how-it-works#questions"],
+    ["/partners", "/contact"],
+    ["/partners/brokers-consultants", "/contact"],
+    ["/partners/pe-vc", "/contact"],
+    ["/partners/software-vendors", "/for-providers"],
+    ["/resources/hris-landscape-report", "/resources"],
+    ["/resources/partner-finder", "/resources"],
+    ["/resources/requirements-builder", "/resources"],
+  ])("permanently redirects the old address %s to %s in both candidates", async (path, destination) => {
+    for (const candidate of ["A", "B"]) {
+      vi.stubEnv("MMHR_LAUNCH_CANDIDATE", candidate);
+      for (const method of ["GET", "HEAD"]) {
+        const response = await proxy(new NextRequest(`https://mmhr.test${path}`, { method }));
+
+        expect(response.status, `${candidate} ${method}`).toBe(308);
+        expect(response.headers.get("location")).toBe(`https://mmhr.test${destination}`);
+        expect(response.headers.get("x-frame-options")).toBe("DENY");
+      }
+    }
+    expect(createServerClient).not.toHaveBeenCalled();
+  });
+
+  test("redirects an old address with a trailing slash and drops the query string", async () => {
+    const slash = await proxy(new NextRequest("https://mmhr.test/about/"));
+    const query = await proxy(new NextRequest("https://mmhr.test/faq?utm_source=old"));
+
+    expect(slash.status).toBe(308);
+    expect(slash.headers.get("location")).toBe("https://mmhr.test/");
+    expect(query.status).toBe(308);
+    expect(query.headers.get("location")).toBe("https://mmhr.test/how-it-works#questions");
+  });
+
+  test("does not redirect a non-page request to an old address", async () => {
+    const response = await proxy(new NextRequest("https://mmhr.test/about", {
+      method: "POST",
+      headers: { origin: "https://mmhr.test" },
+    }));
+
+    expect(response.status).not.toBe(308);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toBe("https://mmhr.test/__not-in-launch");
+  });
+
+  test.each([
+    "/",
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/how-it-works",
+    "/why-its-free",
+    "/for-providers",
+    "/resources",
+    "/platformx",
+    "/blogging",
+  ])(
     "passes the launch path %s through to session work",
     async (path) => {
       vi.mocked(createServerClient).mockReturnValue({

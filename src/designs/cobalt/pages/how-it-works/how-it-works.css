@@ -1,0 +1,1195 @@
+/* /how-it-works: the six-step scroll story with its step rail, the masking
+   demo, and the "after the RFP" cards. Imported by
+   pages/how-it-works/Body.tsx. Builds on styles.css (.co-stage,
+   .co-stage-tag, .co-num, .co-chip), motion.css and the motion toolkit
+   (motion/motion-kit.css: Reveal, Spotlight, Tilt, Parallax). Colors come
+   only from the Cobalt variables and the white/navy tints styles.css
+   already uses. Every entrance is played by the toolkit's JavaScript
+   reveals (IntersectionObserver), so it works in every browser.
+
+   Three layouts, chosen by the same media query as StepStory.tsx:
+   - Story (wider than 760px, motion allowed): step texts on the left, one
+     sticky navy stage on the right that follows the scroll.
+   - Less motion on a wide screen: no sticky stage; each step shows its own
+     still picture beside its text.
+   - Phone (760px and narrower): no sticky stage; each step's still picture
+     sits above its text. */
+
+/* ---- Hero, with a compact list of the six steps beside it ----------------- */
+
+/* On wide screens (1200px and up) the hero shares its row with a short list
+   of the six steps, bottom-aligned with the hero's buttons, so the right
+   half of the first screen previews the journey. Narrower screens have no
+   room beside the large title, so the list is left out there (the hero is
+   nearly full width anyway). */
+.co-hiw-glance {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .co-hiw-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    column-gap: clamp(2.5rem, 5vw, 6rem);
+    align-items: end;
+  }
+  .co-hiw-glance {
+    display: block;
+  }
+}
+.co-hiw-glance ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--co-line);
+}
+.co-hiw-glance li {
+  border-bottom: 1px solid var(--co-line);
+}
+/* Each row is a link to its step: the number in the thin display numerals,
+   then the step title. At least 44px tall, so it is easy to hit. */
+.co-hiw-glance a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 44px;
+  padding: 8px 6px 8px 0;
+  border-radius: 10px;
+  font-size: var(--co-fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color 0.2s ease-out;
+}
+.co-hiw-glance .co-num {
+  /* Same width for every number, so the titles line up. */
+  min-width: 2.3ch;
+  transition: translate 0.45s var(--co-spring), color 0.2s ease-out;
+}
+.co-hiw-glance a:hover {
+  color: var(--co-cobalt);
+}
+.co-hiw-glance a:hover .co-num {
+  translate: 6px 0;
+  color: var(--co-navy);
+}
+.co-hiw-glance a:focus-visible {
+  outline: 2px solid var(--co-cobalt);
+  outline-offset: 2px;
+}
+
+/* ---- Story layout -------------------------------------------------------- */
+
+.co-hiw-story {
+  /* The stage's top edge once it sticks. Every step's text lines up with
+     it: step 01 when the story first sticks, any step after a jump from
+     the rail. StepStory.tsx reads this value from .co-hiw-sticky's `top`.
+     It is 32px below the stuck site menu (--co-nav-stuck, pages.css), so
+     the stage never slides under the menu: 96px on the wide screens that
+     show the stage. */
+  --hiw-top: calc(var(--co-nav-stuck) + 32px);
+  /* The stage's height, and the rail of buttons under it. */
+  --hiw-stage-h: min(560px, calc(100vh - 196px));
+  --hiw-ctrl-h: 44px;
+  /* The space between the stage and its row of buttons. */
+  --hiw-gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  min-width: 0;
+}
+
+.co-hiw-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Each step is tall, so scrolling through it gives the stage time to play
+   that step's change and then hold it while the text is read. */
+.co-hiw-step {
+  position: relative;
+  min-height: 72vh;
+  /* No top padding: the step number starts at the block's top edge, which
+     lines up with the stage's top edge (see --hiw-top). */
+  padding: 0 0 56px 28px;
+  border-left: 2px solid var(--co-line);
+  /* A link to #step-03 (the list in the hero) lands with the step's top
+     at --hiw-top: the page already keeps the menu plus 24px clear
+     (scroll-padding-top in pages.css), plus this 8px. */
+  scroll-margin-top: 8px;
+  transition: border-color 0.2s ease-out;
+}
+/* The step's timeline line fills from the top as the story moves through
+   it. StepStory writes --hiw-p (0 to 6) on the story; --n is the step's
+   place (0 to 5). Without the story both are missing and it stays empty. */
+.co-hiw-step::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--co-cobalt), var(--co-cob2) 70%, var(--co-mint));
+  transform-origin: top;
+  scale: 1 clamp(0, calc(var(--hiw-p, 0) - var(--n, 0)), 1);
+  pointer-events: none;
+}
+.co-hiw-step:last-child {
+  padding-bottom: 0;
+}
+/* While the story runs, the last step is exactly as tall as the sticky
+   stage and its rail (stage + gap + buttons), and no taller.
+   - Not shorter: the stage must still be stuck at --hiw-top when the last
+     step's text lines up with it after a click on 06 (otherwise the stage
+     would already be scrolling away and the two tops would not meet).
+   - Not taller: the section then ends exactly where the stage and its
+     buttons end, so no empty band runs under both columns. (It used to be
+     at least 72vh, which left a 30px band at 900px tall and 102px at
+     1000px tall.) The other steps keep 72vh: their height is the scroll
+     time that plays the NEXT step's change; the last step has no next.
+   What remains is the part of the stage's height that step 06's text does
+   not fill: that space is beside the pinned stage, never below both. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .co-hiw-step:last-child {
+    min-height: calc(var(--hiw-stage-h) + var(--hiw-gap) + var(--hiw-ctrl-h));
+  }
+}
+/* The step number is the thin display numeral (.co-num sets its size). */
+.co-hiw-num {
+  transition: color 0.2s ease-out, translate 0.6s var(--co-spring);
+}
+/* The step title uses the shared card title style (.co-card-title in
+   StepStory.tsx); this only spaces it. */
+.co-hiw-step h3 {
+  margin: 14px 0 8px;
+  transition: color 0.2s ease-out;
+}
+.co-hiw-sum {
+  margin: 0;
+  font-size: var(--co-fs-body);
+  color: var(--co-ink2);
+}
+
+/* "You / MMHR / You get": a small labelled list under each step. */
+/* Each row is a Spotlight surface: under the mouse a soft light follows the
+   pointer and the nearest edge glows; the label slides in and turns cobalt. */
+.co-hiw-parts {
+  display: grid;
+  gap: 4px;
+  margin: 24px 0 0;
+  max-width: 560px;
+}
+.co-hiw-part {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 12px 12px 0;
+  border-top: 1px solid var(--co-line);
+  border-radius: 0 0 12px 12px;
+  transition: background-color 0.25s ease-out;
+}
+.co-hiw-part[data-co-hover] {
+  background: rgba(255, 255, 255, 0.55);
+}
+.co-hiw-parts dt {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--co-navy);
+  transition: translate 0.45s var(--co-spring), color 0.2s ease-out;
+}
+/* 16px, in the dark secondary ink (about 9:1 on the page background). */
+.co-hiw-parts dd {
+  margin: 0;
+  font-size: var(--co-fs-body-sm);
+  line-height: 1.55;
+  color: var(--co-ink2);
+  transition: color 0.2s ease-out;
+}
+.co-hiw-part:hover dt {
+  translate: 8px 0;
+  color: var(--co-cobalt);
+}
+.co-hiw-steps .co-hiw-part:hover dd {
+  color: var(--co-navy);
+}
+
+/* While the story runs, the current step is marked with aria-current. Its
+   number slides in; the other steps' numbers and titles step back to the
+   lighter colors (the title's muted color still reads at over 4.5:1). Their
+   sentences keep the dark ink, so every step's text stays easy to read. */
+.co-hiw-step[aria-current="step"] .co-hiw-num {
+  translate: 10px 0;
+}
+.co-hiw-steps:has([aria-current]) .co-hiw-step:not([aria-current]) .co-hiw-num {
+  color: var(--co-cob2);
+}
+.co-hiw-steps:has([aria-current]) .co-hiw-step:not([aria-current]) h3 {
+  color: var(--co-mute);
+}
+
+/* The column that holds the sticky stage runs the full height of the
+   steps, so the stage can stay in view the whole way down. */
+.co-hiw-rail {
+  min-width: 0;
+}
+/* The stage and its controls stay in view together. The stage itself never
+   moves under the mouse; only the 3D camera inside leans (StoryStage.tsx). */
+.co-hiw-sticky {
+  position: sticky;
+  top: var(--hiw-top);
+  display: grid;
+  gap: var(--hiw-gap);
+}
+.co-hiw-rail .co-hiw-stage {
+  height: var(--hiw-stage-h);
+  margin: 0;
+  /* Lets the still picture size itself to the stage (cqw/cqh below). */
+  container-type: size;
+}
+/* The 3D canvas layer sits over the still picture once it is live. */
+.co-hiw-gl {
+  z-index: 1;
+}
+.co-hiw-stage .co-hiw-still {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, 160cqh);
+  transform: translate(-50%, -50%);
+}
+.co-hiw-stage .co-stage-key {
+  z-index: 2;
+}
+
+/* Which step the stage shows, and the "Illustration" label. */
+.co-hiw-caption {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.co-hiw-where {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ---- Step rail: previous, 01 to 06, next ---------------------------------- */
+
+.co-hiw-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.co-hiw-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--hiw-ctrl-h);
+  height: var(--hiw-ctrl-h);
+  border: 0;
+  border-radius: 13px;
+  color: var(--co-navy);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 1px #fff inset, 0 0 0 1px var(--co-line), 0 8px 20px -14px rgba(13, 26, 74, 0.4);
+  cursor: pointer;
+  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out, scale 0.2s var(--co-ease), opacity 0.2s ease-out;
+}
+.co-hiw-prev svg {
+  rotate: 180deg;
+}
+.co-hiw-arrow svg {
+  transition: translate 0.45s var(--co-spring);
+}
+.co-hiw-arrow:hover:not([aria-disabled="true"]) {
+  background: #fff;
+  box-shadow: 0 0 0 1px #fff inset, 0 0 0 1px rgba(35, 64, 232, 0.35), 0 14px 26px -16px rgba(35, 64, 232, 0.6);
+}
+.co-hiw-next:hover:not([aria-disabled="true"]) svg {
+  translate: 3px 0;
+}
+.co-hiw-prev:hover:not([aria-disabled="true"]) svg {
+  translate: -3px 0;
+}
+.co-hiw-arrow:active:not([aria-disabled="true"]) {
+  scale: 0.92;
+}
+.co-hiw-arrow[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.co-hiw-dots {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.co-hiw-dots li {
+  position: relative;
+  min-width: 0;
+}
+.co-hiw-dot {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  /* 44px tall in all (number, gap, bar and this padding), easy to hit. */
+  min-height: var(--hiw-ctrl-h);
+  padding: 10px 8px 11px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--co-mute);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.25s ease-out, box-shadow 0.25s ease-out, color 0.2s ease-out;
+}
+.co-hiw-dot-n {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  transition: translate 0.45s var(--co-spring);
+}
+/* This step's slice of the story: fills while the story is in this step. */
+.co-hiw-seg {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(13, 26, 74, 0.12);
+}
+.co-hiw-seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--co-cobalt), var(--co-cob2) 60%, var(--co-mint));
+  transform-origin: left;
+  scale: clamp(0, calc(var(--hiw-p, 0) - var(--n, 0)), 1) 1;
+}
+/* The title bubble: pops up over the button on hover and keyboard focus. */
+.co-hiw-dot-t {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: var(--co-fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--co-navy);
+  box-shadow: 0 12px 24px -12px rgba(13, 26, 74, 0.7);
+  translate: -50% 6px;
+  scale: 0.92;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out, translate 0.35s var(--co-spring), scale 0.35s var(--co-spring);
+}
+.co-hiw-dots li:first-child .co-hiw-dot-t {
+  left: 0;
+  translate: 0 6px;
+}
+.co-hiw-dots li:nth-last-child(-n + 2) .co-hiw-dot-t {
+  left: auto;
+  right: 0;
+  translate: 0 6px;
+}
+.co-hiw-dot:hover .co-hiw-dot-t,
+.co-hiw-dot:focus-visible .co-hiw-dot-t {
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+}
+.co-hiw-dots li:first-child .co-hiw-dot:is(:hover, :focus-visible) .co-hiw-dot-t,
+.co-hiw-dots li:nth-last-child(-n + 2) .co-hiw-dot:is(:hover, :focus-visible) .co-hiw-dot-t {
+  translate: 0 0;
+}
+.co-hiw-dot:hover {
+  color: var(--co-navy);
+  background: rgba(255, 255, 255, 0.6);
+}
+.co-hiw-dot:hover .co-hiw-dot-n {
+  translate: 0 -2px;
+}
+.co-hiw-dot[aria-current="step"] {
+  color: var(--co-cobalt);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(35, 64, 232, 0.25), 0 10px 22px -14px rgba(35, 64, 232, 0.7);
+}
+.co-hiw-dot:active {
+  scale: 0.96;
+}
+.co-hiw-dot:focus-visible,
+.co-hiw-arrow:focus-visible,
+.co-hiw-replay:focus-visible,
+.co-hiw-seg-ctl button:focus-visible {
+  outline: 2px solid var(--co-cobalt);
+  outline-offset: 2px;
+}
+
+/* Read by screen readers only (the live regions). */
+.co-hiw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* A chip that reads on the navy stage (the light chips are for the light page). */
+.co-hiw-chip {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--co-fs-label);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+
+/* ---- Still picture (SceneStill.tsx) -------------------------------------- */
+
+/* Keeps the drawing's 16:10 shape so the HTML tags land on their dots. */
+.co-hiw-still {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+.co-hiw-still svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Tags are placed by percent (inline left/top) and lifted over their dot. */
+.co-hiw-tag {
+  transform: translate(-50%, -150%);
+}
+.co-hiw-tag.co-stage-tag-core {
+  transform: translate(-50%, 70%);
+}
+.co-hiw-need {
+  color: var(--co-mint);
+}
+
+/* A step's own picture: hidden while the sticky stage tells the story. */
+.co-hiw-step-pic {
+  display: none;
+  position: relative;
+  margin: 0 0 20px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b1541;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 26px 44px -30px rgba(13, 26, 74, 0.8);
+}
+.co-hiw-step-pic .co-hiw-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+/* "Replay" on a step's own picture (phones): plays the step's change again. */
+.co-hiw-replay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24) inset;
+  cursor: pointer;
+  transition: background-color 0.2s ease-out, scale 0.2s var(--co-ease);
+}
+/* The button looks 32px tall; this invisible layer makes it 44px to hit.
+   Its top and bottom reach out by half the missing height each:
+   (button height - 44px) / 2, which is negative for a small button. The
+   same layer is used on the masking demo's small controls below. */
+.co-hiw-replay::before,
+.co-hiw-seg-ctl button::before,
+.co-hiw-swap-btn.co-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((44px - 100%) / -2) 0;
+}
+.co-hiw-replay svg {
+  transition: rotate 0.6s var(--co-spring);
+}
+.co-hiw-replay:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.co-hiw-replay:hover svg,
+.co-hiw-replay:active svg {
+  rotate: -200deg;
+}
+.co-hiw-replay:active {
+  scale: 0.94;
+}
+
+/* ---- Less motion, or a phone: a still picture with each step ------------- */
+
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .co-hiw-story {
+    display: block;
+  }
+  .co-hiw-step::before {
+    display: none;
+  }
+  .co-hiw-rail {
+    display: none;
+  }
+  .co-hiw-step-pic {
+    display: block;
+  }
+  .co-hiw-step {
+    min-height: 0;
+  }
+  .co-hiw-step,
+  .co-hiw-num,
+  .co-hiw-step h3,
+  .co-hiw-parts dd {
+    transition: none;
+  }
+}
+
+/* Less motion on a wide screen: picture beside the text, like the story. */
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .co-hiw-step {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 56px;
+    padding-bottom: 64px;
+  }
+  .co-hiw-step > * {
+    grid-column: 1;
+  }
+  .co-hiw-step > .co-hiw-step-pic {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+    margin: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .co-hiw-step {
+    padding: 0 0 44px 16px;
+  }
+  .co-hiw-step-pic {
+    border-radius: 14px;
+    /* A 16px taller box: the drawing starts below the "Illustration" chip
+       and the Replay button, so the top tag never runs under them. The
+       band is the same navy as the picture, so it does not show. */
+    padding-top: 16px;
+  }
+  /* Slightly shorter tags (13px text in a 19.5px tall tag instead of
+     21.5px), so tags on neighbouring rows keep a gap on a 360px phone. */
+  .co-hiw-step-pic .co-hiw-tag {
+    line-height: 1.35;
+  }
+  /* Phone pictures are only about 336px wide, so centred provider tags
+     (80 to 170px wide) covered each other: two contenders sit about 77px
+     apart, one each side of the middle. Here each provider tag reaches
+     outward from its dot instead, away from the middle (SceneStill.tsx
+     marks the side in data-side), and is held 8px inside the picture's
+     edges. Wider pictures keep the centred tags from .co-hiw-tag above.
+
+     How the numbers work: the picture is a size container, so 1cqw is 1%
+     of its width. `--x` is the dot's distance from the left edge in
+     percent, so `var(--x) * 1cqw` is that distance in pixels. In
+     translate(), a percent is a share of the tag's own width. */
+  .co-hiw-step-pic .co-hiw-still {
+    container-type: inline-size;
+  }
+  /* Left of the middle: the tag's right end sits 10px past its dot,
+     but its left end never goes nearer than 8px to the picture's edge. */
+  .co-hiw-step-pic .co-hiw-ptag[data-side="start"] {
+    transform: translate(max(-100% + 10px, 8px - var(--x) * 1cqw), -150%);
+  }
+  /* Right of the middle: the mirror image. The tag's left end sits 10px
+     before its dot, and its right end stays 8px inside the right edge. */
+  .co-hiw-step-pic .co-hiw-ptag[data-side="end"] {
+    transform: translate(min(-10px, (100 - var(--x)) * 1cqw - 8px - 100%), -150%);
+  }
+  /* Near the middle: centred over the dot, held 8px inside both edges. */
+  .co-hiw-step-pic .co-hiw-ptag[data-side="mid"] {
+    transform: translate(clamp(8px - var(--x) * 1cqw, -50%, (100 - var(--x)) * 1cqw - 8px - 100%), -150%);
+  }
+  .co-hiw-step h3 {
+    margin-top: 8px;
+  }
+  .co-hiw-parts > div {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+
+/* ---- Masking: the text beside a hands-on sample comparison --------------- */
+
+.co-hiw-masking {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px;
+  align-items: start;
+  min-width: 0;
+}
+/* Decorative shapes (Parallax moves them with `translate`). */
+.co-hiw-deco {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.co-hiw-deco-ring {
+  right: 4%;
+  top: -60px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(35, 64, 232, 0.14) inset, 0 0 0 46px rgba(35, 64, 232, 0.035) inset;
+}
+.co-hiw-deco-blob {
+  left: 28%;
+  bottom: -90px;
+  width: 300px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(142, 240, 201, 0.42), rgba(142, 240, 201, 0));
+}
+.co-hiw-mask-wrap {
+  min-width: 0;
+}
+
+.co-hiw-mask {
+  padding: 22px;
+}
+.co-hiw-mask-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+/* The two-button switch. The white pill slides under the pressed one. */
+.co-hiw-seg-ctl {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(13, 26, 74, 0.06);
+}
+.co-hiw-seg-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(13, 26, 74, 0.14), 0 8px 18px -12px rgba(35, 64, 232, 0.6);
+  transition: translate 0.55s var(--co-spring);
+}
+.co-hiw-mask[data-view="named"] .co-hiw-seg-pill {
+  translate: 100% 0;
+}
+.co-hiw-seg-ctl button {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--co-mute);
+  background: none;
+  cursor: pointer;
+  transition: color 0.2s ease-out, scale 0.2s var(--co-ease);
+}
+.co-hiw-seg-ctl button:hover,
+.co-hiw-seg-ctl button[aria-pressed="true"] {
+  color: var(--co-navy);
+}
+.co-hiw-seg-ctl button:active {
+  scale: 0.96;
+}
+
+/* The sample rows. */
+.co-hiw-board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.co-hiw-board li {
+  display: grid;
+  /* rank, name, bar, score, pick ("Pick" / "Out" / empty). */
+  grid-template-columns: 26px minmax(0, 9.5em) minmax(0, 1fr) 30px 34px;
+  column-gap: 12px;
+  align-items: center;
+  padding: 11px 10px;
+  border-top: 1px solid var(--co-line);
+  border-radius: 12px;
+  transition: background-color 0.2s ease-out;
+}
+.co-hiw-board li:first-child {
+  border-top-color: transparent;
+}
+.co-hiw-board li:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+.co-hiw-rank {
+  font-size: var(--co-fs-label);
+  font-weight: 650;
+  color: var(--co-cob2);
+  transition: translate 0.4s var(--co-spring), color 0.2s ease-out;
+}
+.co-hiw-board li:hover .co-hiw-rank {
+  translate: 3px 0;
+  color: var(--co-cobalt);
+}
+/* The name cell: "Masked" and the letter share one grid cell and swap by
+   sliding through a clip, one row after another (--i). */
+.co-hiw-name {
+  display: grid;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.co-hiw-name > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: translate 0.55s var(--co-ease), opacity 0.35s ease-out;
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.co-hiw-name-m {
+  color: var(--co-mute);
+}
+.co-hiw-name-r {
+  justify-self: start;
+  margin-left: -5px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-weight: 650;
+  color: var(--co-navy);
+  translate: 0 110%;
+  opacity: 0;
+}
+/* After the advisor review only the picked rows (data-named) show a name:
+   a match the buyer did not pick stays masked. */
+.co-hiw-board li[data-named] .co-hiw-name-m {
+  translate: 0 -110%;
+  opacity: 0;
+}
+.co-hiw-board li[data-named] .co-hiw-name-r {
+  translate: 0 0;
+  opacity: 1;
+}
+.co-hiw-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 8px;
+  background: rgba(13, 26, 74, 0.08);
+  overflow: hidden;
+}
+.co-hiw-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--co-cobalt), var(--co-cob2));
+  transform-origin: left;
+  scale: var(--fit, 1) 1;
+  overflow: hidden;
+}
+.co-hiw-board li:hover .co-hiw-bar i {
+  filter: brightness(1.15) saturate(1.1);
+}
+/* Default (proportional) figures on purpose: tabular figures in Mona Sans
+   are monospaced with slashed zeros. The fixed grid column keeps the
+   number from shifting anything. */
+.co-hiw-score {
+  font-size: 14px;
+  text-align: right;
+  color: var(--co-navy);
+}
+/* The pick cell: a small mint "Pick", or a struck-through "Out" for a pick
+   the buyer swapped after seeing its name. */
+.co-hiw-pick {
+  justify-self: end;
+  font-size: var(--co-fs-label);
+  font-weight: 650;
+  line-height: 1;
+  color: var(--co-mute);
+}
+.co-hiw-board li[data-pick="pick"] .co-hiw-pick {
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(142, 240, 201, 0.45);
+  color: #0b5a3e;
+}
+.co-hiw-board li[data-pick="out"] .co-hiw-pick {
+  text-decoration: line-through;
+}
+.co-hiw-board li[data-pick="out"] .co-hiw-name-r {
+  color: var(--co-mute);
+}
+
+/* The swap offer under the rows, and its button (after the review only). */
+.co-hiw-swap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 12px;
+  padding: 12px 10px 0;
+  border-top: 1px solid var(--co-line);
+}
+.co-hiw-swap p {
+  flex: 1 1 16em;
+  margin: 0;
+  font-size: var(--co-fs-body-sm);
+  color: var(--co-ink2);
+}
+.co-hiw-swap-btn.co-btn {
+  position: relative;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+
+/* The advisor review text: two paragraphs.
+   - Narrower than 900px: one column, the paragraphs one under the other
+     (each keeps the 16px space below it from .co-page-copy p).
+   - 900px and wider: two equal columns side by side across the full content
+     width, so the right side of the section is not left empty. The gap
+     between them is the shared heading gap (--co-gap-heading, 36px at 1440),
+     the same as the two question columns (.co-qa in pages.css). Each column
+     is about 620px wide at 1440, still a readable line length.
+     `align-items: start` lines up the tops of the two paragraphs.
+   `max-width: none` lifts the 680px cap that .co-page-copy sets for single
+   blocks of running text. */
+.co-hiw-review {
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .co-hiw-review {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--co-gap-heading);
+    align-items: start;
+  }
+  /* Side by side, the first paragraph needs no space below it (the space
+     between the columns is the column gap). Without this its 16px bottom
+     margin would make the row taller and add a gap under the section. */
+  .co-hiw-review > :first-child {
+    margin-bottom: 0;
+  }
+}
+/* The last paragraph of a text block adds no space of its own, so the
+   next section starts exactly one section gap (--co-gap-section) below. */
+.co-hiw-masking .co-page-copy > :last-child,
+.co-hiw-review > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- After the RFP: four cards in a row ----------------------------------- */
+
+.co-hiw-after-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.co-hiw-deco-line {
+  left: -4%;
+  right: -4%;
+  top: 50%;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(91, 116, 255, 0.16), rgba(91, 116, 255, 0));
+}
+.co-hiw-after {
+  position: relative;
+  isolation: isolate;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+/* A line that joins the cards; it shows in the gaps between them and
+   draws itself from left to right when the row scrolls in. */
+.co-hiw-after::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* Level with the middle of the card numbers (card padding + half a number). */
+  top: calc(var(--co-pad-card) + var(--co-fs-num-sm) / 2);
+  z-index: -1;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--co-cobalt), var(--co-cob2) 60%, var(--co-mint));
+  transform-origin: left;
+}
+.co-hiw-after > li {
+  display: grid;
+  min-width: 0;
+}
+.co-hiw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  padding: var(--co-pad-card);
+  font-size: var(--co-fs-body-sm);
+  line-height: 1.55;
+  color: var(--co-ink2);
+}
+/* A bright edge that grows along the top of the card under the mouse. */
+.co-hiw-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--co-pad-card);
+  right: var(--co-pad-card);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--co-cobalt), var(--co-mint));
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.5s var(--co-ease);
+}
+.co-hiw-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* The small display numeral (the .co-num .co-num-sm values). */
+.co-hiw-card-n {
+  font-stretch: 125%;
+  font-weight: 250;
+  font-size: var(--co-fs-num-sm);
+  line-height: 1;
+  letter-spacing: var(--co-track-display);
+  color: var(--co-cobalt);
+  transition: translate 0.5s var(--co-spring), color 0.2s ease-out;
+}
+.co-hiw-who {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--co-fs-label);
+  font-weight: 600;
+  transition: scale 0.4s var(--co-spring);
+}
+.co-hiw-who[data-who="You"] {
+  background: rgba(142, 240, 201, 0.45);
+  color: #0b5a3e;
+}
+.co-hiw-who[data-who="Provider"] {
+  background: rgba(13, 26, 74, 0.07);
+  color: var(--co-ink2);
+}
+.co-hiw-card-arrow {
+  margin-top: auto;
+  color: var(--co-cob2);
+  transition: translate 0.5s var(--co-spring), color 0.2s ease-out;
+}
+.co-tilt[data-co-hover] .co-hiw-card::before,
+.co-tilt:focus-within .co-hiw-card::before {
+  scale: 1 1;
+}
+.co-tilt[data-co-hover] .co-hiw-card-n {
+  translate: 4px -3px;
+  color: var(--co-navy);
+}
+.co-tilt[data-co-hover] .co-hiw-who {
+  scale: 1.06;
+}
+.co-tilt[data-co-hover] .co-hiw-card-arrow {
+  translate: 8px 0;
+  color: var(--co-cobalt);
+}
+.co-tilt[data-co-hover] .co-hiw-card-text {
+  color: var(--co-navy);
+}
+.co-hiw-card-text {
+  transition: color 0.2s ease-out;
+}
+
+@media (max-width: 900px) {
+  .co-hiw-masking {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  /* In one column the ring would sit behind the paragraphs and cross the
+     text, so it is left out (the soft blob stays). */
+  .co-hiw-deco-ring {
+    display: none;
+  }
+  .co-hiw-after {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-hiw-after::before {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .co-hiw-after {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .co-hiw-mask {
+    padding: 16px;
+  }
+  .co-hiw-board li {
+    grid-template-columns: 22px minmax(0, 7.5em) minmax(0, 1fr) 26px 32px;
+    column-gap: 9px;
+    padding: 10px 6px;
+  }
+  .co-hiw-deco-blob {
+    left: 10%;
+    width: 220px;
+  }
+}
+
+/* ---- Movement (only when motion is allowed) ------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* In the sticky stage, each step's still fades in when the step changes
+     (seen before the 3D loads, or without WebGL), and the caption's words
+     slide up into place. */
+  .co-hiw-stage .co-hiw-still {
+    animation: co-hiw-fade 0.32s var(--co-ease) both;
+  }
+  .co-hiw-where {
+    animation: co-hiw-cap 0.55s var(--co-ease) both;
+  }
+  /* The joining line draws itself once the row has started to arrive
+     (the toolkit's reveal sets data-co-reveal="in"). */
+  .co-hiw-after[data-co-reveal="wait"]::before {
+    scale: 0 1;
+  }
+  .co-hiw-after[data-co-reveal="in"]::before {
+    animation: co-hiw-draw 1.3s var(--co-ease) 0.8s backwards;
+  }
+  /* The sample bars grow in when the demo arrives... */
+  [data-co-reveal="in"] .co-hiw-bar i {
+    animation: co-hiw-grow 1.1s var(--co-ease) backwards;
+    animation-delay: calc(450ms + var(--i, 0) * 90ms);
+  }
+  /* ...and a name flashes mint as it is revealed. */
+  .co-hiw-board li[data-named] .co-hiw-name-r {
+    animation: co-hiw-flash 1.2s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+}
+@keyframes co-hiw-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes co-hiw-cap {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes co-hiw-draw {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes co-hiw-grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes co-hiw-flash {
+  0% {
+    background-color: rgba(142, 240, 201, 0.7);
+  }
+  100% {
+    background-color: rgba(142, 240, 201, 0);
+  }
+}
+
+/* ---- Less motion: every state is still there, nothing travels ------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .co-hiw-num,
+  .co-hiw-parts dt,
+  .co-hiw-part,
+  .co-hiw-arrow,
+  .co-hiw-arrow svg,
+  .co-hiw-dot,
+  .co-hiw-dot-n,
+  .co-hiw-dot-t,
+  .co-hiw-replay,
+  .co-hiw-replay svg,
+  .co-hiw-seg-pill,
+  .co-hiw-seg-ctl button,
+  .co-hiw-board li,
+  .co-hiw-rank,
+  .co-hiw-name > *,
+  .co-hiw-card::before,
+  .co-hiw-card-n,
+  .co-hiw-who,
+  .co-hiw-card-arrow,
+  .co-hiw-card-text,
+  .co-hiw-glance a,
+  .co-hiw-glance .co-num {
+    transition: none;
+  }
+  .co-hiw-glance a:hover .co-num,
+  .co-hiw-part:hover dt,
+  .co-hiw-board li:hover .co-hiw-rank,
+  .co-hiw-card-n,
+  .co-tilt[data-co-hover] .co-hiw-card-n,
+  .co-tilt[data-co-hover] .co-hiw-card-arrow {
+    translate: none;
+  }
+  .co-hiw-name-r {
+    translate: none;
+  }
+  .co-hiw-board li[data-named] .co-hiw-name-m {
+    translate: none;
+  }
+}
